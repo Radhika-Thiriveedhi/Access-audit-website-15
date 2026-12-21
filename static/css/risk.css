@@ -1,0 +1,84 @@
+/* Risk Score Bars, Relationship Graph, Evidence Blocks & Diff Comparison */
+
+.aa-score-track {
+  width: 100%;
+  max-width: 120px;
+  height: 7px;
+  background-color: var(--aa-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.aa-score-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.aa-fill-critical { background-color: var(--aa-critical); }
+.aa-fill-high { background-color: var(--aa-high); }
+.aa-fill-medium { background-color: var(--aa-ochre); }
+.aa-fill-low { background-color: var(--aa-low); }
+
+.aa-evidence-box {
+  background-color: var(--aa-surface-warm);
+  border: 1px solid var(--aa-border);
+  border-left: 3px solid var(--aa-umber);
+  border-radius: 6px;
+  padding: 10px 13px;
+  font-size: 0.82rem;
+  color: var(--aa-ink-secondary);
+}
+
+.aa-graph-stage {
+  background-color: var(--aa-surface-warm);
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  min-height: 440px;
+  position: relative;
+  overflow: auto;
+}
+
+.aa-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.78rem;
+  color: var(--aa-ink-secondary);
+}
+
+.aa-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.aa-diff-added {
+  background-color: var(--aa-high-soft);
+  color: var(--aa-high);
+  border: 1px solid var(--aa-high-border);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-family: var(--aa-font-mono);
+}
+
+.aa-diff-removed {
+  background-color: var(--aa-low-soft);
+  color: var(--aa-low);
+  border: 1px solid var(--aa-low-border);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-family: var(--aa-font-mono);
+}
+
+.aa-modal-surface {
+  background-color: var(--aa-surface);
+  border: 1px solid var(--aa-border-strong);
+  border-radius: 10px;
+}

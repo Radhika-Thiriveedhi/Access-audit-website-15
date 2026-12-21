@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Department Benchmark — AccessAudit{% endblock %}
+{% block page_title %}Department Access Comparison &amp; Peer Outliers{% endblock %}
+
+{% block content %}
+{% if not audit %}
+  <div class="aa-card text-center py-5">
+    <h2 class="h5 fw-semibold mb-2">No department benchmark data yet</h2>
+    <p class="text-secondary mb-3">Run an audit first to compare permission breadth and outliers across departments.</p>
+    <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Upload CSV Data</a>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="aa-card h-100">
+        <div class="aa-card-header">
+          <h2 class="aa-card-title">Average Effective Permissions per User</h2>
+        </div>
+        <div id="aaDeptAvgPermsChart" class="aa-chart-frame"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="aa-card h-100">
+        <div class="aa-card-header">
+          <h2 class="aa-card-title">Privileged Account Share (%) by Department</h2>
+        </div>
+        <div id="aaDeptPrivPctChart" class="aa-chart-frame"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aa-card mb-4">
+    <div class="aa-card-header">
+      <h2 class="aa-card-title">Cross-Department Benchmark Matrix</h2>
+      <span class="small text-muted">{{ departments|length }} departments evaluated</span>
+    </div>
+    <div class="aa-table-wrap">
+      <table class="aa-table" data-sortable="true">
+        <thead>
+          <tr>
+            <th data-sort="text">Department</th>
+            <th data-sort="number">Headcount</th>
+            <th data-sort="number">Avg Perms</th>
+            <th data-sort="number">Median / Max</th>
+            <th data-sort="number">Privileged %</th>
+            <th data-sort="number">Avg Risk</th>
+            <th data-sort="number">Outliers</th>
+            <th>Most Common Entitlements</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in departments %}
+            <tr>
+              <td class="fw-semibold" data-val="{{ d.department }}">{{ d.department }}</td>
+              <td class="font-mono" data-val="{{ d.user_count }}">{{ d.user_count }} <span class="small text-muted">({{ d.inactive_count }} inact)</span></td>
+              <td class="font-mono" data-val="{{ d.avg_permissions }}">{{ d.avg_permissions }}</td>
+              <td class="font-mono" data-val="{{ d.max_permissions }}">{{ d.median_permissions }} / {{ d.max_permissions }}</td>
+              <td class="font-mono" data-val="{{ d.privileged_pct }}">{{ d.privileged_pct }}%</td>
+              <td data-val="{{ d.avg_risk_score }}">
+                <span class="aa-pill {% if d.avg_risk_score >= 50 %}badge-risk-high{% elif d.avg_risk_score >= 25 %}badge-risk-medium{% else %}badge-risk-low{% endif %} font-mono">
+                  {{ d.avg_risk_score }}
+                </span>
+              </td>
+              <td class="font-mono fw-semibold" data-val="{{ d.outlier_count }}">{{ d.outlier_count }}</td>
+              <td>
+                {% for tp in d.top_permissions[:4] %}
+                  <span class="aa-chip">{{ tp.permission }} ({{ tp.user_count }})</span>
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="aa-card">
+    <div class="aa-card-header">
+      <div>
+        <span class="aa-eyebrow">Department Benchmarking</span>
+        <h2 class="aa-card-title mt-1">Identified Intra-Department Peer Outliers</h2>
+      </div>
+    </div>
+    <div class="row g-3">
+      {% set ns = namespace(found=false) %}
+      {% for d in departments %}
+        {% for o in d.outliers %}
+          {% set ns.found = true %}
+          <div class="col-md-6">
+            <div class="aa-evidence-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong>{{ o.name }} (<span class="font-mono">{{ o.user_id }}</span>)</strong>
+                <span class="aa-pill badge-risk-high">{{ d.department }}</span>
+              </div>
+              <div class="mb-1">Account {{ o.reason }} (dept median: {{ d.median_permissions }}).</div>
+              {% if o.rare_privileged_permissions %}
+                <div>
+                  {% for p in o.rare_privileged_permissions %}
+                    <span class="aa-chip aa-chip-priv">{{ p }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+      {% if not ns.found %}
+        <div class="col-12 text-muted small">No significant peer privilege outliers detected across departments.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script type="application/json" id="aaDeptChartData">{{ departments|tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if audit %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const raw = document.getElementById("aaDeptChartData");
+    if (!raw || !window.AccessAuditCharts) return;
+    const depts = JSON.parse(raw.textContent || "[]");
+
+    const avgEl = document.getElementById("aaDeptAvgPermsChart");
+    if (avgEl) {
+      window.AccessAuditCharts.renderHorizontalBars(
+        avgEl,
+        depts.map(function (d) {
+          return { label: d.department, value: d.avg_permissions, hint: "Max: " + d.max_permissions };
+        }),
+        { colorFn: function () { return "#1B4D3E"; } }
+      );
+    }
+
+    const privEl = document.getElementById("aaDeptPrivPctChart");
+    if (privEl) {
+      window.AccessAuditCharts.renderHorizontalBars(
+        privEl,
+        depts.map(function (d) {
+          return { label: d.department, value: d.privileged_pct, hint: d.privileged_user_count + " privileged users" };
+        }),
+        {
+          maxValue: 100,
+          unit: "%",
+          colorFn: function (val) {
+            return val >= 50 ? "#9E2A2B" : val >= 25 ? "#C2410C" : "#B45309";
+          },
+        }
+      );
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

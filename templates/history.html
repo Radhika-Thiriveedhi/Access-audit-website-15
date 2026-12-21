@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Scan History &amp; Access Change Comparison — AccessAudit{% endblock %}
+{% block page_title %}Audit History &amp; Access Change Comparison{% endblock %}
+
+{% block content %}
+<div class="aa-card mb-4">
+  <div class="aa-card-header">
+    <div>
+      <span class="aa-eyebrow">Access Change Comparison</span>
+      <h2 class="aa-card-title mt-1">Compare Two Audit Snapshots (Newly Added or Revoked Permissions)</h2>
+    </div>
+  </div>
+
+  {% if audits|length < 2 %}
+    <div class="aa-evidence-box">
+      At least two saved audit runs are needed to run an Access Change Comparison. Upload another CSV revision or run the sample audit again after updating policies to compare snapshots.
+    </div>
+  {% else %}
+    <form method="post" action="{{ url_for('history.compare_selected') }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Baseline Snapshot (Earlier)</label>
+        <select name="baseline_id" class="form-select form-select-sm" required>
+          {% for a in audits %}
+            <option value="{{ a.id }}" {% if baseline_id == a.id %}selected{% endif %}>
+              {{ a.audit_code }} — {{ a.title }} ({{ a.created_at|format_ts }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Current Snapshot (Target)</label>
+        <select name="current_id" class="form-select form-select-sm" required>
+          {% for a in audits %}
+            <option value="{{ a.id }}" {% if current_id == a.id %}selected{% endif %}>
+              {{ a.audit_code }} — {{ a.title }} ({{ a.created_at|format_ts }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Compare Diff</button>
+      </div>
+    </form>
+  {% endif %}
+</div>
+
+{% if comparison %}
+  <div class="aa-card mb-4">
+    <div class="aa-card-header">
+      <h3 class="aa-card-title">
+        Change Delta: {{ comparison.baseline_audit.audit_code }} &rarr; {{ comparison.current_audit.audit_code }}
+      </h3>
+      <span class="aa-pill {% if comparison.risk_score_delta > 0 %}badge-risk-critical{% elif comparison.risk_score_delta < 0 %}badge-risk-low{% else %}badge-review-pending{% endif %}">
+        Risk Delta: {{ '+' if comparison.risk_score_delta > 0 else '' }}{{ comparison.risk_score_delta }} pts
+      </span>
+    </div>
+
+    <div class="aa-kpi-grid mb-3">
+      <div class="aa-kpi-card accent-pine">
+        <div class="aa-kpi-label">Added / Removed Users</div>
+        <div class="aa-kpi-value">+{{ comparison.added_users|length }} / -{{ comparison.removed_users|length }}</div>
+      </div>
+      <div class="aa-kpi-card accent-amber">
+        <div class="aa-kpi-label">Users With Perm Changes</div>
+        <div class="aa-kpi-value">{{ comparison.permission_changes|length }}</div>
+      </div>
+      <div class="aa-kpi-card accent-critical">
+        <div class="aa-kpi-label">New Risks Introduced</div>
+        <div class="aa-kpi-value">{{ comparison.new_findings|length }}</div>
+      </div>
+      <div class="aa-kpi-card accent-pine">
+        <div class="aa-kpi-label">Findings Resolved</div>
+        <div class="aa-kpi-value">{{ comparison.resolved_findings|length }}</div>
+      </div>
+    </div>
+
+    {% if comparison.permission_changes %}
+      <h4 class="h6 fw-semibold mb-2">Per-Identity Permission Changes</h4>
+      <div class="aa-table-wrap mb-3">
+        <table class="aa-table">
+          <thead>
+            <tr>
+              <th>Identity</th>
+              <th>Department</th>
+              <th>Newly Granted Permissions</th>
+              <th>Revoked Permissions</th>
+              <th>Risk Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ch in comparison.permission_changes %}
+              <tr>
+                <td>
+                  <strong>{{ ch.name }}</strong>
+                  <div class="small text-muted font-mono">{{ ch.user_id }}</div>
+                </td>
+                <td>{{ ch.department }}</td>
+                <td>
+                  {% for p in ch.granted %}<span class="aa-diff-added me-1">+ {{ p }}</span>{% else %}<span class="text-muted small">None</span>{% endfor %}
+                </td>
+                <td>
+                  {% for p in ch.revoked %}<span class="aa-diff-removed me-1">- {{ p }}</span>{% else %}<span class="text-muted small">None</span>{% endfor %}
+                </td>
+                <td class="font-mono fw-semibold">{{ '+' if ch.risk_delta > 0 else '' }}{{ ch.risk_delta }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted small mb-2">No per-user effective permission changes between the selected snapshots.</div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="aa-card">
+  <div class="aa-card-header">
+    <h2 class="aa-card-title">Saved Audit Runs ({{ audits|length }})</h2>
+  </div>
+  {% if not audits %}
+    <div class="text-center py-4 text-muted">No saved audits yet.</div>
+  {% else %}
+    <div class="aa-table-wrap">
+      <table class="aa-table" data-sortable="true">
+        <thead>
+          <tr>
+            <th data-sort="text">Audit Code</th>
+            <th data-sort="text">Title</th>
+            <th data-sort="text">Source</th>
+            <th data-sort="number">Users</th>
+            <th data-sort="number">High-Risk</th>
+            <th data-sort="number">Org Score</th>
+            <th data-sort="text">Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in audits %}
+            <tr>
+              <td class="font-mono fw-semibold" data-val="{{ a.audit_code }}">{{ a.audit_code }}</td>
+              <td data-val="{{ a.title }}">{{ a.title }}</td>
+              <td data-val="{{ a.source_type }}"><span class="aa-chip">{{ a.source_type }}</span></td>
+              <td class="font-mono" data-val="{{ a.total_users }}">{{ a.total_users }}</td>
+              <td class="font-mono" data-val="{{ a.high_risk_users }}">{{ a.high_risk_users }}</td>
+              <td data-val="{{ a.overall_risk_score }}">
+                <span class="aa-pill {{ a.overall_risk_level|risk_badge_class }} font-mono">{{ a.overall_risk_score }} · {{ a.overall_risk_level }}</span>
+              </td>
+              <td class="small text-muted" data-val="{{ a.created_at }}">{{ a.created_at|format_ts }}</td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="{{ url_for('audit.audit_results', audit_id=a.id) }}" class="btn btn-warm btn-sm">Results</a>
+                  <a href="{{ url_for('main.dashboard', audit_id=a.id) }}" class="btn btn-warm btn-sm">Dashboard</a>
+                  <form method="post" action="{{ url_for('history.remove_audit', audit_id=a.id) }}" onsubmit="return confirm('Delete audit {{ a.audit_code }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-warm btn-sm text-danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}User Accounts — AccessAudit{% endblock %}
+{% block page_title %}Audited User Accounts &amp; Risk Directory{% endblock %}
+
+{% block content %}
+{% if not audit %}
+  <div class="aa-card text-center py-5">
+    <h2 class="h5 fw-semibold mb-2">No audited user accounts found</h2>
+    <p class="text-secondary mb-3">Run an audit first to inspect user risk scores and role assignments.</p>
+    <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Upload CSV Data</a>
+  </div>
+{% else %}
+  <form method="get" action="{{ url_for('users.list_users', audit_id=audit.id) }}" class="aa-filter-bar">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Search User</label>
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="ID, name, email, job title...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Department</label>
+        <select name="department" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Risk Tier</label>
+        <select name="risk_level" class="form-select form-select-sm">
+          <option value="">All Tiers</option>
+          {% for tier in ['Critical', 'High', 'Medium', 'Low'] %}
+            <option value="{{ tier }}" {% if selected_risk == tier %}selected{% endif %}>{{ tier }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+          <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive / Disabled</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="aa-card">
+    <div class="aa-card-header">
+      <h2 class="aa-card-title">User Risk Directory ({{ users|length }} accounts)</h2>
+      <span class="small text-muted">Click column headings to sort · Click Inspect for dossier</span>
+    </div>
+    <div class="aa-table-wrap">
+      <table class="aa-table" data-sortable="true">
+        <thead>
+          <tr>
+            <th data-sort="text">User ID</th>
+            <th data-sort="text">Employee</th>
+            <th data-sort="text">Department</th>
+            <th data-sort="text">Status</th>
+            <th data-sort="text">Assigned Roles</th>
+            <th data-sort="number">Perms</th>
+            <th data-sort="number">Risk Score</th>
+            <th>Risk Flags</th>
+            <th>Dossier</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="font-mono fw-semibold" data-val="{{ u.user_id }}">{{ u.user_id }}</td>
+              <td data-val="{{ u.name }}">
+                <div class="fw-semibold">{{ u.name }}</div>
+                <div class="small text-muted">{{ u.job_title or u.email or '—' }}</div>
+              </td>
+              <td data-val="{{ u.department }}">{{ u.department }}</td>
+              <td data-val="{{ u.status }}">
+                <span class="aa-pill {% if u.status|lower == 'active' %}badge-risk-low{% else %}badge-risk-high{% endif %}">{{ u.status }}</span>
+                {% if u.days_since_login is not none %}
+                  <div class="small text-muted mt-1">{{ u.days_since_login }}d ago</div>
+                {% endif %}
+              </td>
+              <td>
+                {% for r in u.assigned_roles %}
+                  <span class="aa-chip {% if r.is_privileged %}aa-chip-priv{% endif %}">{{ r.role_name }}</span>
+                {% else %}
+                  <span class="text-muted small">None</span>
+                {% endfor %}
+              </td>
+              <td class="font-mono" data-val="{{ u.effective_permissions|length }}">{{ u.effective_permissions|length }}</td>
+              <td data-val="{{ u.risk_score }}">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="aa-pill {{ u.risk_level|risk_badge_class }} font-mono">{{ u.risk_score }}</span>
+                  <div class="aa-score-track">
+                    <div class="aa-score-fill aa-fill-{{ u.risk_level|lower }}" style="width: {{ u.risk_score }}%;"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if u.is_excessive_risk %}<span class="aa-pill badge-risk-critical mb-1">Excessive</span>{% endif %}
+                {% if u.is_inactive_risk %}<span class="aa-pill badge-risk-high mb-1">Inactive</span>{% endif %}
+                {% if u.has_conflicts %}<span class="aa-pill badge-risk-critical mb-1">SoD</span>{% endif %}
+                {% if u.has_duplicate_roles %}<span class="aa-pill badge-risk-medium mb-1">Duplicate</span>{% endif %}
+                {% if u.is_dept_outlier %}<span class="aa-pill badge-risk-high mb-1">Outlier</span>{% endif %}
+                {% if not u.finding_count %}<span class="small text-muted">Clean</span>{% endif %}
+              </td>
+              <td>
+                <button type="button" class="btn btn-warm btn-sm aa-inspect-user-btn" data-audit-id="{{ audit.id }}" data-user-id="{{ u.user_id }}">
+                  Inspect
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- User Access Dossier Modal -->
+  <div class="modal fade" id="aaUserDossierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content aa-modal-surface">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold" id="aaUserDossierTitle">Identity Access Dossier</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="aaUserDossierBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-warm btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+Permission,Category,Sensitivity,Description
+Read,Core Access,Low,View records and dashboards within assigned workspaces
+Write,Data Modification,Medium,Create or update standard operational records
+Delete,Destructive,Critical,Permanently remove records or system objects
+Manage Users,Identity Admin,Critical,Create disable or modify user accounts and credentials
+Manage Roles,Identity Admin,Critical,Modify role definitions and permission mappings
+System Config,Infrastructure,Critical,Alter global application and authentication settings
+Security Admin,Security,High,Configure alert rules and security posture policies
+Approve Payments,Financial Control,Critical,Authorize outbound disbursements to vendors or staff
+Approve Transaction,Financial Control,Critical,Approve posted financial ledger entries
+Create Vendor,Procurement,Medium,Register new vendor profiles and settlement accounts
+Create Transaction,Financial Entry,Medium,Draft financial transactions and journal batches
+Payroll Run,Payroll,Critical,Generate and submit corporate payroll batches
+Submit Expense,Expenses,Low,Submit personal or team expense reimbursement claims
+Approve Expense,Financial Control,Medium,Approve submitted employee expense reports
+Deploy Production,Engineering,High,Push artifacts and configuration to live production
+Approve Change,Change Control,High,Sign off on production change control gates
+View Logs,Observability,Low,Inspect system audit and diagnostic log streams
+View HR Records,Human Resources,Medium,Access confidential personnel and compensation records
+Database Export,Data Exfiltration,Critical,Execute bulk exports from core relational databases
+Export PII,Privacy,Critical,Download personally identifiable customer or staff records
+Audit Override,Governance,Critical,Bypass or amend audit trail enforcement controls

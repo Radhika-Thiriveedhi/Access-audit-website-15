@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — AccessAudit{% endblock %}
+{% block page_title %}404 — Route Not Found{% endblock %}
+
+{% block content %}
+<div class="aa-card text-center py-5 my-4">
+  <div class="aa-eyebrow mb-2">Error 404</div>
+  <h2 class="h4 fw-semibold mb-2">The requested audit page or artifact could not be found</h2>
+  <p class="text-secondary mb-4">Return to the AccessAudit overview or upload a fresh CSV dataset.</p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return Home</a>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-warm">Open Dashboard</a>
+  </div>
+</div>
+{% endblock %}

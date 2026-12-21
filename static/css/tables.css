@@ -1,0 +1,125 @@
+/* Tables, Filter Bars, and Permission Matrix Styles */
+
+.aa-filter-bar {
+  background-color: var(--aa-surface-warm);
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.aa-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  background-color: var(--aa-surface);
+}
+
+.aa-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.865rem;
+}
+
+.aa-table thead th {
+  background-color: var(--aa-subtle);
+  color: var(--aa-ink);
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--aa-border-strong);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.aa-table thead th[data-sort] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.aa-table thead th[data-sort]:hover {
+  background-color: #e3dfd4;
+}
+
+.aa-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--aa-subtle);
+  vertical-align: top;
+  color: var(--aa-ink);
+}
+
+.aa-table tbody tr:hover {
+  background-color: #fbfaf7;
+}
+
+.aa-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Category Tabs (Non-blue) */
+.aa-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.aa-tab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background-color: var(--aa-surface);
+  border: 1px solid var(--aa-border);
+  color: var(--aa-ink-secondary);
+}
+
+.aa-tab-link:hover {
+  background-color: var(--aa-subtle);
+  color: var(--aa-ink);
+}
+
+.aa-tab-link.active {
+  background-color: var(--aa-pine);
+  border-color: var(--aa-pine);
+  color: #ffffff;
+}
+
+/* Permission Sensitivity Dots */
+.aa-perm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  margin: 2px 3px 2px 0;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  border: 1px solid var(--aa-border);
+  background-color: var(--aa-surface-warm);
+  color: var(--aa-ink);
+}
+
+.aa-perm-tag.excess-gap {
+  background-color: var(--aa-high-soft);
+  border-color: var(--aa-high-border);
+  color: #9a3412;
+  font-weight: 500;
+}
+
+.aa-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.aa-dot-critical { background-color: var(--aa-critical); }
+.aa-dot-high { background-color: var(--aa-high); }
+.aa-dot-medium { background-color: var(--aa-ochre); }
+.aa-dot-low { background-color: var(--aa-low); }

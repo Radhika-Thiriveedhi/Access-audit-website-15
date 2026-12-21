@@ -1,0 +1,121 @@
+/* Dashboard KPI Cards, Editorial Hero & Summary Grids */
+
+.aa-hero-panel {
+  background-color: var(--aa-surface);
+  border: 1px solid var(--aa-border);
+  border-top: 4px solid var(--aa-pine);
+  border-radius: 8px;
+  padding: 28px;
+}
+
+.aa-hero-title {
+  font-family: var(--aa-font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--aa-ink);
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+
+.aa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.aa-kpi-card {
+  background-color: var(--aa-surface);
+  border: 1px solid var(--aa-border);
+  border-radius: 8px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.aa-kpi-card.accent-pine {
+  border-left: 3.5px solid var(--aa-pine);
+}
+
+.aa-kpi-card.accent-critical {
+  border-left: 3.5px solid var(--aa-critical);
+}
+
+.aa-kpi-card.accent-high {
+  border-left: 3.5px solid var(--aa-high);
+}
+
+.aa-kpi-card.accent-amber {
+  border-left: 3.5px solid var(--aa-ochre);
+}
+
+.aa-kpi-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aa-ink-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.aa-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--aa-ink);
+  line-height: 1.15;
+  font-family: var(--aa-font-mono);
+}
+
+.aa-kpi-meta {
+  margin-top: 6px;
+  font-size: 0.77rem;
+  color: var(--aa-ink-secondary);
+}
+
+.aa-workflow-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.aa-step-box {
+  background-color: var(--aa-surface-warm);
+  border: 1px solid var(--aa-border);
+  border-radius: 7px;
+  padding: 16px;
+}
+
+.aa-step-num {
+  display: inline-block;
+  font-family: var(--aa-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--aa-pine);
+  background-color: var(--aa-pine-soft);
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.aa-chart-frame {
+  width: 100%;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aa-review-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--aa-border);
+  font-size: 0.86rem;
+}
+
+.aa-review-stat-row:last-child {
+  border-bottom: none;
+}

@@ -1,0 +1,25 @@
+User ID,Name,Email,Department,Job Title,Status,Last Login
+U101,Ravi Sharma,ravi.sharma@acmecorp.local,HR,HR Coordinator,Active,2026-12-18
+U102,Priya Nair,priya.nair@acmecorp.local,Finance,Junior Accountant,Active,2026-12-19
+U103,Kiran Patel,kiran.patel@acmecorp.local,IT,Systems Specialist,Inactive,2026-07-14
+U104,Meera Krishnan,meera.krishnan@acmecorp.local,Operations,Operations Lead,Active,2026-12-20
+U105,Arjun Mehta,arjun.mehta@acmecorp.local,Finance,Procurement Lead,Active,2026-12-19
+U106,Neha Deshmukh,neha.deshmukh@acmecorp.local,IT,Senior Infrastructure Admin,Active,2026-12-20
+U107,Rohan Kulkarni,rohan.kulkarni@acmecorp.local,HR,HR Generalist,Active,2026-12-17
+U108,Ananya Iyer,ananya.iyer@acmecorp.local,Engineering,Platform Engineer,Active,2026-12-20
+U109,Vikram Joshi,vikram.joshi@acmecorp.local,Engineering,Backend Developer,Active,2026-12-18
+U110,Siddharth Rao,siddharth.rao@acmecorp.local,Sales,Regional Sales Rep,Active,2026-12-16
+U111,Kavita Verma,kavita.verma@acmecorp.local,Sales,Enterprise Account Exec,Terminated,2026-05-03
+U112,Deepak Menon,deepak.menon@acmecorp.local,Sales,Account Executive,Active,2026-12-19
+U113,Pooja Bansal,pooja.bansal@acmecorp.local,Sales,Business Development Rep,Active,2026-12-18
+U114,Karthik Subramanian,karthik.s@acmecorp.local,Finance,Payroll Specialist,Active,2026-12-20
+U115,Nikhil Kapoor,nikhil.kapoor@acmecorp.local,Engineering,DevOps Engineer,Active,2026-04-22
+U116,Shreya Chatterjee,shreya.c@acmecorp.local,Security,Security Analyst,Active,2026-12-20
+U117,Aditya Tiwari,aditya.tiwari@acmecorp.local,Security,Compliance Auditor,Active,2026-12-19
+U118,Divya Malhotra,divya.m@acmecorp.local,Operations,Supply Coordinator,Active,2026-12-17
+U119,Tarun Saxena,tarun.saxena@acmecorp.local,Operations,Logistics Specialist,Active,2026-12-15
+U120,Sneha Kulkarni,sneha.k@acmecorp.local,HR,People Operations Lead,Active,2026-12-18
+U121,Gaurav Mishra,gaurav.m@acmecorp.local,Finance,Financial Analyst,Active,2026-12-19
+U122,Lakshmi Narayanan,lakshmi.n@acmecorp.local,IT,Helpdesk Engineer,Active,2026-12-20
+U123,Manish Agarwal,manish.a@acmecorp.local,Engineering,QA Engineer,Active,2026-12-19
+U124,Ishita Sen,ishita.sen@acmecorp.local,Operations,Facilities Coordinator,Suspended,2026-08-11

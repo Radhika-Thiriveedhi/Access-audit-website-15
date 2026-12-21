@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Upload CSV Data — AccessAudit{% endblock %}
+{% block page_title %}Upload CSV Exports &amp; Policy Baseline{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="aa-card mb-4">
+      <div class="aa-card-header">
+        <div>
+          <span class="aa-eyebrow">Step 1 · Dataset Ingestion</span>
+          <h2 class="aa-card-title mt-1">Upload Users, Roles, Permissions &amp; Assignments</h2>
+        </div>
+        {% if sample_exists %}
+          <form method="post" action="{{ url_for('audit.run_sample_audit') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-amber btn-sm">Run Sample Dataset Instead</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <form method="post" action="{{ url_for('upload.upload_data') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="audit_title" class="form-label fw-semibold small">Audit Run Title (Optional)</label>
+          <input type="text" class="form-control" id="audit_title" name="audit_title" placeholder="e.g., Q4 Quarterly User Access Review — Corporate ERP">
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="aa-dropzone">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">1. Users CSV <span class="text-danger">*</span></span>
+                <a href="{{ url_for('upload.download_template', dataset_type='users') }}" class="small">Template</a>
+              </div>
+              <div class="small text-muted mb-2">Required columns: <code>User ID, Name, Department, Status</code> (optional: Email, Job Title, Last Login)</div>
+              <input type="file" name="users_file" accept=".csv" class="form-control form-control-sm" required>
+              <div class="aa-file-status small text-muted mt-2">Drop .csv file here or click to browse</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="aa-dropzone">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">2. Roles CSV <span class="text-danger">*</span></span>
+                <a href="{{ url_for('upload.download_template', dataset_type='roles') }}" class="small">Template</a>
+              </div>
+              <div class="small text-muted mb-2">Required columns: <code>Role ID, Role Name, Permissions</code> (comma/semicolon-separated)</div>
+              <input type="file" name="roles_file" accept=".csv" class="form-control form-control-sm" required>
+              <div class="aa-file-status small text-muted mt-2">Drop .csv file here or click to browse</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="aa-dropzone">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">3. User-Role Assignments CSV <span class="text-danger">*</span></span>
+                <a href="{{ url_for('upload.download_template', dataset_type='assignments') }}" class="small">Template</a>
+              </div>
+              <div class="small text-muted mb-2">Required columns: <code>User ID, Role ID</code> (optional: Assigned Date, Assigned By)</div>
+              <input type="file" name="assignments_file" accept=".csv" class="form-control form-control-sm" required>
+              <div class="aa-file-status small text-muted mt-2">Drop .csv file here or click to browse</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="aa-dropzone">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold">4. Permissions Catalog CSV (Optional)</span>
+                <a href="{{ url_for('upload.download_template', dataset_type='permissions') }}" class="small">Template</a>
+              </div>
+              <div class="small text-muted mb-2">Optional metadata: <code>Permission, Category, Sensitivity, Description</code></div>
+              <input type="file" name="permissions_file" accept=".csv" class="form-control form-control-sm">
+              <div class="aa-file-status small text-muted mt-2">Auto-derived from roles.csv if omitted</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+          <div class="small text-muted">Files stay local in <code>uploads/</code> and results persist to SQLite.</div>
+          <button type="submit" class="btn btn-primary px-4">Run Permission Risk Audit</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Configurable Company Access Policy Panel -->
+    <div class="aa-card">
+      <div class="aa-card-header">
+        <div>
+          <span class="aa-eyebrow">Policy Governance</span>
+          <h3 class="aa-card-title mt-1">Company Policy Rules Used During Evaluation</h3>
+        </div>
+        <button class="btn btn-warm btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#aaPolicyEditor">
+          Customize Policy Rules
+        </button>
+      </div>
+      <p class="small text-secondary mb-2">
+        AccessAudit never guesses blindly—excessive privileges, admin restrictions, dormancy thresholds, and Segregation of Duties rules are evaluated strictly against this policy baseline.
+      </p>
+
+      <div class="collapse" id="aaPolicyEditor">
+        <form method="post" action="{{ url_for('audit.update_policy') }}" class="pt-3 border-top">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="submitted_dept_flags" value="1">
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold" for="inactivity_days_threshold">Dormancy Threshold (Days)</label>
+              <input type="number" min="7" max="730" class="form-control form-control-sm" id="inactivity_days_threshold" name="inactivity_days_threshold" value="{{ policy.inactivity_days_threshold }}">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold" for="admin_role_keywords">Admin Role Keywords (comma-separated)</label>
+              <input type="text" class="form-control form-control-sm" id="admin_role_keywords" name="admin_role_keywords" value="{{ policy.admin_role_keywords|join(', ') }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="privileged_permissions">Privileged / High-Impact Permissions</label>
+              <input type="text" class="form-control form-control-sm" id="privileged_permissions" name="privileged_permissions" value="{{ policy.privileged_permissions|join(', ') }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="small fw-semibold mb-2">Departments Permitted to Hold Admin Roles</div>
+            <div class="d-flex flex-wrap gap-3">
+              {% for dept, cfg in policy.department_policies.items() %}
+                <label class="form-check form-check-inline small">
+                  <input class="form-check-input" type="checkbox" name="allow_admin_{{ dept }}" {% if cfg.allow_admin %}checked{% endif %}>
+                  <span class="form-check-label">{{ dept }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Save Policy Baseline</button>
+            <button type="submit" name="action" value="reset" class="btn btn-warm btn-sm">Reset Defaults</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Expected Format Reference -->
+  <div class="col-lg-4">
+    <div class="aa-card-warm mb-3">
+      <div class="aa-eyebrow mb-2">Bundled Sample Scenario</div>
+      <h3 class="h6 fw-semibold">24 Realistic Corporate Identities</h3>
+      <p class="small text-secondary mb-2">
+        Includes <strong>Ravi (U101, HR)</strong> with an Admin role, <strong>Priya (U102, Finance)</strong> baseline employee, <strong>Kiran (U103, IT)</strong> inactive account with active Manager access, plus SoD maker-checker conflicts, duplicate rows, and department outliers.
+      </p>
+      <form method="post" action="{{ url_for('audit.run_sample_audit') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Analyze Sample Dataset Now</button>
+      </form>
+    </div>
+
+    <div class="aa-card">
+      <div class="aa-eyebrow mb-2">Active SoD Rules ({{ policy.sod_conflict_rules|length }})</div>
+      <ul class="list-unstyled small mb-0">
+        {% for rule in policy.sod_conflict_rules %}
+          <li class="py-2 border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong class="font-mono">{{ rule.rule_id }}</strong>
+              <span class="aa-pill {{ rule.severity|risk_badge_class }}">{{ rule.severity }}</span>
+            </div>
+            <div class="fw-semibold mt-1">{{ rule.permissions|join(' + ') }}</div>
+            <div class="text-muted">{{ rule.title }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

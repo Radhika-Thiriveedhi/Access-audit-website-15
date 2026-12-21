@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}PDF &amp; CSV Reports — AccessAudit{% endblock %}
+{% block page_title %}Audit Evidence &amp; Compliance Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="aa-card h-100">
+      <div class="aa-card-header">
+        <div>
+          <span class="aa-eyebrow">Report Generator</span>
+          <h2 class="aa-card-title mt-1">Export Audit Summary &amp; Evidence</h2>
+        </div>
+      </div>
+
+      {% if not audits %}
+        <div class="text-muted small py-3">Run an audit first before generating downloadable PDF or CSV reports.</div>
+      {% else %}
+        <form method="post" action="{{ url_for('reports.generate_report') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="immediate_download" value="1">
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="report_audit_id">Select Audit Snapshot</label>
+            <select id="report_audit_id" name="audit_id" class="form-select form-select-sm" required>
+              {% for a in audits %}
+                <option value="{{ a.id }}" {% if audit and a.id == audit.id %}selected{% endif %}>
+                  {{ a.audit_code }} — {{ a.title }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Report Format</label>
+            <div class="d-flex flex-column gap-2">
+              <label class="border rounded p-2 d-flex align-items-start gap-2" style="cursor:pointer;background:var(--aa-surface-warm);">
+                <input type="radio" name="report_type" value="pdf" class="form-check-input mt-1" checked>
+                <div>
+                  <div class="fw-semibold small">Executive Compliance PDF (ReportLab)</div>
+                  <div class="small text-muted">Includes KPI metrics, embedded Matplotlib risk charts, high-risk user table, evidence rules, and reviewer sign-offs.</div>
+                </div>
+              </label>
+
+              <label class="border rounded p-2 d-flex align-items-start gap-2" style="cursor:pointer;background:var(--aa-surface-warm);">
+                <input type="radio" name="report_type" value="evidence_csv" class="form-check-input mt-1">
+                <div>
+                  <div class="fw-semibold small">Audit Evidence &amp; Remediation CSV</div>
+                  <div class="small text-muted">Every flagged finding with policy rules, conflicting role sources, recommended actions, and reviewer notes.</div>
+                </div>
+              </label>
+
+              <label class="border rounded p-2 d-flex align-items-start gap-2" style="cursor:pointer;background:var(--aa-surface-warm);">
+                <input type="radio" name="report_type" value="users_csv" class="form-check-input mt-1">
+                <div>
+                  <div class="fw-semibold small">Full User Risk &amp; Permission Matrix CSV</div>
+                  <div class="small text-muted">All users with roles, effective permissions, least-privilege gaps, and numeric risk scores.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Generate &amp; Download Report</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="aa-card h-100">
+      <div class="aa-card-header">
+        <h2 class="aa-card-title">Previously Generated Reports ({{ recent_reports|length }})</h2>
+      </div>
+      {% if not recent_reports %}
+        <div class="text-center py-5 text-muted small">
+          No reports exported yet. Generate a PDF or CSV on the left to archive and download it here.
+        </div>
+      {% else %}
+        <div class="aa-table-wrap">
+          <table class="aa-table">
+            <thead>
+              <tr>
+                <th>Audit</th>
+                <th>Format</th>
+                <th>Filename</th>
+                <th>Size</th>
+                <th>Created</th>
+                <th>Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recent_reports %}
+                <tr>
+                  <td class="font-mono small fw-semibold">{{ r.audit_code }}</td>
+                  <td><span class="aa-chip">{{ r.report_type|upper }}</span></td>
+                  <td class="small font-mono">{{ r.filename }}</td>
+                  <td class="small font-mono">{{ r.file_size|format_bytes }}</td>
+                  <td class="small text-muted">{{ r.created_at|format_ts }}</td>
+                  <td>
+                    <a href="{{ url_for('reports.download_report', filename=r.filename) }}" class="btn btn-warm btn-sm">Download</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

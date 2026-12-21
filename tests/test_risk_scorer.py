@@ -1,0 +1,33 @@
+"""Unit tests for risk scoring, prioritization, and bounded 0-100 calculation."""
+
+from analyzer.audit_engine import run_audit
+from config import BASE_DIR, get_default_policy
+
+
+def test_sample_dataset_risk_scoring_and_prioritization(tmp_path):
+    sample = BASE_DIR / "sample_data"
+    result = run_audit(
+        users_path=sample / "users.csv",
+        roles_path=sample / "roles.csv",
+        assignments_path=sample / "user_role_assignments.csv",
+        permissions_path=sample / "permissions.csv",
+        policy=get_default_policy(),
+        audit_code="AUD-TEST-001",
+        charts_output_dir=tmp_path,
+    )
+
+    users = {u["user_id"]: u for u in result["users"]}
+    assert users["U101"]["risk_level"] in ("High", "Critical")
+    assert users["U101"]["is_excessive_risk"] is True
+    assert users["U102"]["risk_score"] == 0.0
+    assert users["U102"]["risk_level"] == "Low"
+    assert users["U103"]["is_inactive_risk"] is True
+    assert users["U105"]["has_conflicts"] is True
+    assert users["U104"]["has_duplicate_roles"] is True
+
+    for u in result["users"]:
+        assert 0.0 <= u["risk_score"] <= 100.0
+
+    priorities = [f["priority_score"] for f in result["findings"]]
+    assert priorities == sorted(priorities, reverse=True)
+    assert (tmp_path / "AUD-TEST-001_risk_distribution.png").exists()

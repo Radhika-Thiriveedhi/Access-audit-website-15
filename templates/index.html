@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}AccessAudit — User Permission Risk Analyzer{% endblock %}
+{% block page_title %}Identity &amp; Permission Review Desk{% endblock %}
+
+{% block content %}
+<div class="aa-hero-panel mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="aa-eyebrow mb-2">Internal Access Governance · CSV + SQLite</div>
+      <h2 class="aa-hero-title">Spot risky privileges, dormant accounts, and Segregation of Duties breaches before audit week.</h2>
+      <p class="text-secondary mb-3" style="max-width: 68ch;">
+        Upload standard HR and IAM CSV exports—users, roles, permissions, and role assignments—and AccessAudit cross-checks every account against your company’s configured department policies. Everything runs locally on Python and SQLite with traceable audit evidence.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Upload Your CSV Files</a>
+        <form method="post" action="{{ url_for('audit.run_sample_audit') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-warm">Run Audit on Sample Dataset</button>
+        </form>
+        {% if audit %}
+          <a href="{{ url_for('main.dashboard', audit_id=audit.id) }}" class="btn btn-outline-primary">Open Latest Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="aa-card-warm h-100">
+        <div class="aa-eyebrow mb-2">Active Policy Baseline</div>
+        <div class="fw-semibold mb-2">{{ policy.policy_name }}</div>
+        <ul class="list-unstyled small mb-0 text-secondary">
+          <li class="py-1 border-bottom d-flex justify-content-between">
+            <span>SoD Conflict Rules</span>
+            <strong class="font-mono text-dark">{{ policy.sod_conflict_rules|length }}</strong>
+          </li>
+          <li class="py-1 border-bottom d-flex justify-content-between">
+            <span>Department Baselines</span>
+            <strong class="font-mono text-dark">{{ policy.department_policies|length }}</strong>
+          </li>
+          <li class="py-1 border-bottom d-flex justify-content-between">
+            <span>Privileged Permissions</span>
+            <strong class="font-mono text-dark">{{ policy.privileged_permissions|length }}</strong>
+          </li>
+          <li class="py-1 d-flex justify-content-between">
+            <span>Dormancy Threshold</span>
+            <strong class="font-mono text-dark">{{ policy.inactivity_days_threshold }} days</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if audit %}
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <span class="aa-eyebrow">Latest Completed Audit Snapshot</span>
+      <h3 class="h6 fw-semibold mb-0 mt-1">{{ audit.audit_code }} — {{ audit.title }}</h3>
+    </div>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="btn btn-warm btn-sm">Inspect All Findings</a>
+  </div>
+
+  <div class="aa-kpi-grid mb-4">
+    <div class="aa-kpi-card accent-pine">
+      <div class="aa-kpi-label">Total Accounts</div>
+      <div class="aa-kpi-value">{{ audit.total_users }}</div>
+      <div class="aa-kpi-meta">{{ audit.active_users }} active · {{ audit.inactive_users }} inactive</div>
+    </div>
+    <div class="aa-kpi-card accent-critical">
+      <div class="aa-kpi-label">High-Risk Identities</div>
+      <div class="aa-kpi-value">{{ audit.high_risk_users }}</div>
+      <div class="aa-kpi-meta">Org risk score: {{ audit.overall_risk_score }}/100</div>
+    </div>
+    <div class="aa-kpi-card accent-high">
+      <div class="aa-kpi-label">Excessive Access</div>
+      <div class="aa-kpi-value">{{ audit.excessive_count }}</div>
+      <div class="aa-kpi-meta">Policy &amp; least-privilege drift</div>
+    </div>
+    <div class="aa-kpi-card accent-amber">
+      <div class="aa-kpi-label">SoD Conflicts</div>
+      <div class="aa-kpi-value">{{ audit.conflict_count }}</div>
+      <div class="aa-kpi-meta">Incompatible permission pairs</div>
+    </div>
+  </div>
+
+  {% if top_findings %}
+    <div class="aa-card mb-4">
+      <div class="aa-card-header">
+        <h3 class="aa-card-title">Priority Findings from {{ audit.audit_code }}</h3>
+        <a href="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="small fw-semibold">Full Review Queue &rarr;</a>
+      </div>
+      <div class="aa-table-wrap">
+        <table class="aa-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Identity</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Evidence Summary</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in top_findings %}
+              <tr>
+                <td class="font-mono fw-semibold">{{ f.finding_code }}</td>
+                <td>
+                  <div class="fw-semibold">{{ f.user_name }}</div>
+                  <div class="small text-muted font-mono">{{ f.user_id }} · {{ f.department }}</div>
+                </td>
+                <td>{{ f.category|category_label }}</td>
+                <td><span class="aa-pill {{ f.severity|risk_badge_class }}">{{ f.severity }}</span></td>
+                <td>{{ f.description }}</td>
+                <td class="small">{{ f.recommended_action }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+
+<div class="aa-card">
+  <div class="aa-card-header">
+    <h3 class="aa-card-title">How an AccessAudit Review Works</h3>
+    <a href="{{ url_for('upload.download_template', dataset_type='users') }}" class="small fw-semibold">Download CSV Templates</a>
+  </div>
+  <div class="aa-workflow-strip">
+    <div class="aa-step-box">
+      <span class="aa-step-num">01 / INGEST</span>
+      <div class="fw-semibold mb-1">Upload 3–4 CSV Exports</div>
+      <div class="small text-secondary">Load <code>users.csv</code>, <code>roles.csv</code>, <code>user_role_assignments.csv</code>, and optional <code>permissions.csv</code> metadata.</div>
+    </div>
+    <div class="aa-step-box">
+      <span class="aa-step-num">02 / ANALYZE</span>
+      <div class="fw-semibold mb-1">Policy &amp; SoD Evaluation</div>
+      <div class="small text-secondary">Detect inactive access, non-IT admin rights, duplicate role grants, least-privilege drift, and SoD conflicts.</div>
+    </div>
+    <div class="aa-step-box">
+      <span class="aa-step-num">03 / BENCHMARK</span>
+      <div class="fw-semibold mb-1">Score &amp; Compare Peers</div>
+      <div class="small text-secondary">Quantify 0–100 account risk with full point breakdowns and compare outliers across departments.</div>
+    </div>
+    <div class="aa-step-box">
+      <span class="aa-step-num">04 / EVIDENCE</span>
+      <div class="fw-semibold mb-1">Sign Off &amp; Export PDF</div>
+      <div class="small text-secondary">Record reviewer decisions on each finding, diff two historical audits, and export ReportLab PDFs or CSV evidence.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

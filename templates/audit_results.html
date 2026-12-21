@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Audit Results — AccessAudit{% endblock %}
+{% block page_title %}Audit Findings, Evidence &amp; Sign-Off{% endblock %}
+
+{% block content %}
+{% if not audit %}
+  <div class="aa-card text-center py-5">
+    <h2 class="h5 fw-semibold mb-2">No audit findings available</h2>
+    <p class="text-secondary mb-3">Upload CSV data or run the bundled sample audit to review policy violations.</p>
+    <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Go to Upload</a>
+  </div>
+{% else %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <span class="aa-eyebrow">{{ audit.audit_code }} · Prioritized Review Queue</span>
+      <h2 class="h5 fw-semibold mb-0">{{ audit.title }}</h2>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="audit_id" value="{{ audit.id }}">
+        <input type="hidden" name="report_type" value="evidence_csv">
+        <button type="submit" class="btn btn-warm btn-sm">Export Evidence CSV</button>
+      </form>
+      <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="audit_id" value="{{ audit.id }}">
+        <input type="hidden" name="report_type" value="pdf">
+        <button type="submit" class="btn btn-primary btn-sm">Download PDF Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="aa-tab-bar">
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="aa-tab-link {% if not selected_category %}active{% endif %}">All Findings</a>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id, category='excessive_access') }}" class="aa-tab-link {% if selected_category == 'excessive_access' %}active{% endif %}">Excessive Access ({{ audit.excessive_count }})</a>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id, category='inactive_account') }}" class="aa-tab-link {% if selected_category == 'inactive_account' %}active{% endif %}">Inactive / Dormant ({{ audit.inactive_risk_count }})</a>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id, category='sod_conflict') }}" class="aa-tab-link {% if selected_category == 'sod_conflict' %}active{% endif %}">SoD Conflicts ({{ audit.conflict_count }})</a>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id, category='duplicate_role') }}" class="aa-tab-link {% if selected_category == 'duplicate_role' %}active{% endif %}">Duplicate Roles ({{ audit.duplicate_count }})</a>
+    <a href="{{ url_for('audit.audit_results', audit_id=audit.id, category='department_outlier') }}" class="aa-tab-link {% if selected_category == 'department_outlier' %}active{% endif %}">Dept Outliers ({{ audit.outlier_count }})</a>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" action="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="aa-filter-bar">
+    <input type="hidden" name="category" value="{{ selected_category }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Search Identity or Rule</label>
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="User ID, name, department, keyword...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Severity</label>
+        <select name="severity" class="form-select form-select-sm">
+          <option value="">All Severities</option>
+          {% for sev in ['Critical', 'High', 'Medium', 'Low'] %}
+            <option value="{{ sev }}" {% if selected_severity == sev %}selected{% endif %}>{{ sev }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Reviewer Status</label>
+        <select name="review_status" class="form-select form-select-sm">
+          <option value="">All Review States</option>
+          {% for st in ['Pending Review', 'Revoke Recommended', 'Confirmed Exception', 'Mitigated'] %}
+            <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">Filter</button>
+        <a href="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="btn btn-warm btn-sm">Clear</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Findings List with Evidence & Reviewer Decision -->
+  {% if not findings %}
+    <div class="aa-card text-center py-4 text-muted">
+      No findings match the active filter criteria.
+    </div>
+  {% else %}
+    <div class="d-flex flex-column gap-3">
+      {% for f in findings %}
+        <div class="aa-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <span class="font-mono small fw-semibold text-muted">{{ f.finding_code }}</span>
+              <span class="mx-1 text-muted">·</span>
+              <span class="small fw-semibold">{{ f.category|category_label }}</span>
+              <h3 class="h6 fw-semibold mb-1 mt-1">{{ f.title }}</h3>
+              <div class="small text-secondary">
+                <strong>{{ f.user_name }}</strong> (<span class="font-mono">{{ f.user_id }}</span>) · {{ f.department }} Department · Priority Score: <strong class="font-mono">{{ f.priority_score }}</strong>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="aa-pill {{ f.severity|risk_badge_class }}">{{ f.severity }}</span>
+              <span id="review-badge-{{ f.id }}" class="aa-pill {{ f.review_status|review_badge_class }}">{{ f.review_status }}</span>
+            </div>
+          </div>
+
+          <p class="mb-2">{{ f.description }}</p>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+              <div class="aa-evidence-box h-100">
+                <div class="aa-eyebrow mb-1">Audit Evidence</div>
+                {% if f.evidence.rule %}
+                  <div class="mb-1"><strong>Policy Rule:</strong> {{ f.evidence.rule }}</div>
+                {% endif %}
+                {% if f.evidence.rule_id %}
+                  <div class="mb-1"><strong>SoD Rule:</strong> <span class="font-mono">{{ f.evidence.rule_id }}</span> — {{ f.evidence.conflicting_permissions|join(' + ') }}</div>
+                {% endif %}
+                {% if f.evidence.flagged_roles %}
+                  <div class="mb-1"><strong>Flagged Role(s):</strong> {{ f.evidence.flagged_roles|join(', ') }}</div>
+                {% endif %}
+                {% if f.evidence.restricted_permissions_held %}
+                  <div class="mb-1"><strong>Restricted Permissions:</strong> {{ f.evidence.restricted_permissions_held|join(', ') }}</div>
+                {% endif %}
+                {% if f.evidence.assigned_roles %}
+                  <div class="mb-1"><strong>Assigned Roles Held:</strong> {{ f.evidence.assigned_roles|join(', ') }}</div>
+                {% endif %}
+                {% if f.evidence.last_login %}
+                  <div><strong>Last Login:</strong> {{ f.evidence.last_login }}</div>
+                {% endif %}
+                {% if f.evidence.duplicate_roles %}
+                  <div><strong>Duplicate Entries:</strong> {{ f.evidence.duplicate_roles|join(', ') }}</div>
+                {% endif %}
+                {% if f.evidence.role_sources %}
+                  <div class="mt-1">
+                    <strong>Permission Sources:</strong>
+                    {% for perm, rlist in f.evidence.role_sources.items() %}
+                      <span class="aa-chip">{{ perm }} &larr; {{ rlist|join(', ') }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="aa-evidence-box h-100" style="border-left-color: var(--aa-pine);">
+                <div class="aa-eyebrow mb-1">Recommended Action</div>
+                <div class="text-dark">{{ f.recommended_action }}</div>
+              </div>
+            </div>
+          </div>
+
+          <form method="post" action="{{ url_for('audit.review_finding', finding_id=f.id) }}" class="aa-review-form pt-2 border-top d-flex flex-wrap gap-2 align-items-center" data-badge-target="review-badge-{{ f.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="small fw-semibold text-muted me-1">Reviewer Decision:</label>
+            <select name="review_status" class="form-select form-select-sm" style="width:auto;">
+              {% for st in ['Pending Review', 'Revoke Recommended', 'Confirmed Exception', 'Mitigated'] %}
+                <option value="{{ st }}" {% if f.review_status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" name="reviewer_note" value="{{ f.reviewer_note }}" class="form-control form-control-sm flex-grow-1" style="min-width:200px;" placeholder="Add ticket ID or exception rationale...">
+            <button type="submit" class="btn btn-warm btn-sm">Save Decision</button>
+            <span class="aa-save-feedback small fw-semibold text-primary d-none"></span>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

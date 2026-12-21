@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Risk Analysis &amp; Access Graph — AccessAudit{% endblock %}
+{% block page_title %}Risk Scoring, Least Privilege &amp; Access Graph{% endblock %}
+
+{% block content %}
+{% if not audit %}
+  <div class="aa-card text-center py-5">
+    <h2 class="h5 fw-semibold mb-2">No risk model calculated yet</h2>
+    <p class="text-secondary mb-3">Run an audit first to visualize the User &rarr; Role &rarr; Permission relationship graph.</p>
+    <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Upload CSV Files</a>
+  </div>
+{% else %}
+  <!-- Interactive Permission Relationship Graph -->
+  <div class="aa-card mb-4">
+    <div class="aa-card-header flex-wrap">
+      <div>
+        <span class="aa-eyebrow">Permission Relationship Graph</span>
+        <h2 class="aa-card-title mt-1">Interactive User &rarr; Role &rarr; Permission Explorer</h2>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select id="aaGraphDept" class="form-select form-select-sm" style="width:auto;">
+          <option value="">All Departments</option>
+          {% for d in audit.summary.get('departments', []) %}
+            <option value="{{ d.department }}">{{ d.department }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" id="aaGraphSearch" class="form-control form-control-sm" style="width:165px;" placeholder="Filter user name/ID...">
+        <label class="form-check form-check-inline small m-0">
+          <input type="checkbox" id="aaGraphHighRisk" class="form-check-input" checked>
+          <span class="form-check-label">High-Risk Only</span>
+        </label>
+        <button type="button" id="aaGraphRefreshBtn" class="btn btn-primary btn-sm">Update Graph</button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+      <div class="aa-graph-legend">
+        <span><span class="aa-legend-swatch" style="background:#FCECEC;border:1px solid #9E2A2B;"></span>Critical User</span>
+        <span><span class="aa-legend-swatch" style="background:#FDF1EA;border:1px solid #C2410C;"></span>High-Risk / Privileged</span>
+        <span><span class="aa-legend-swatch" style="background:#FDF6E3;border:1px solid #B45309;"></span>Medium / Sensitive</span>
+        <span><span class="aa-legend-swatch" style="background:#EBF5EE;border:1px solid #2D6A4F;"></span>Low / Baseline</span>
+      </div>
+      <div id="aaGraphInspector" class="small text-secondary">Click any node in the graph to trace its connected access path.</div>
+    </div>
+
+    <div id="aaAccessGraphStage" class="aa-graph-stage p-2"></div>
+  </div>
+
+  <!-- Least Privilege Analyzer + Risk Score Breakdown -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="aa-card h-100">
+        <div class="aa-card-header">
+          <div>
+            <span class="aa-eyebrow">Least Privilege Analyzer</span>
+            <h3 class="aa-card-title mt-1">Accounts Holding Access Beyond Department Baseline</h3>
+          </div>
+        </div>
+        <div class="aa-table-wrap">
+          <table class="aa-table" data-sortable="true">
+            <thead>
+              <tr>
+                <th data-sort="text">Identity</th>
+                <th data-sort="text">Dept</th>
+                <th>Extra Permissions Beyond Baseline</th>
+                <th data-sort="number">Risk</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users if u.least_privilege_gap %}
+                <tr>
+                  <td data-val="{{ u.name }}">
+                    <div class="fw-semibold">{{ u.name }}</div>
+                    <div class="small text-muted font-mono">{{ u.user_id }} · {{ u.job_title or u.status }}</div>
+                  </td>
+                  <td data-val="{{ u.department }}">{{ u.department }}</td>
+                  <td>
+                    {% for perm in u.least_privilege_gap %}
+                      <span class="aa-perm-tag excess-gap">{{ perm }}</span>
+                    {% endfor %}
+                  </td>
+                  <td data-val="{{ u.risk_score }}">
+                    <span class="aa-pill {{ u.risk_level|risk_badge_class }} font-mono">{{ u.risk_score }}</span>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-3">All identities match their department least-privilege baseline.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="aa-card h-100">
+        <div class="aa-card-header">
+          <div>
+            <span class="aa-eyebrow">Scoring Model</span>
+            <h3 class="aa-card-title mt-1">Configured Policy Risk Weights</h3>
+          </div>
+        </div>
+        <ul class="list-unstyled small mb-3">
+          {% for key, weight in policy.risk_weights.items() %}
+            <li class="d-flex justify-content-between py-2 border-bottom">
+              <span>{{ key.replace('_', ' ')|title }}</span>
+              <strong class="font-mono">+{{ weight }} pts</strong>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="aa-evidence-box">
+          <strong>Severity Thresholds:</strong>
+          Critical &ge; {{ policy.risk_thresholds.Critical }} ·
+          High &ge; {{ policy.risk_thresholds.High }} ·
+          Medium &ge; {{ policy.risk_thresholds.Medium }} ·
+          Low &lt; {{ policy.risk_thresholds.Medium }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server-Rendered Matplotlib Analytics Preview -->
+  {% set charts = audit.summary.get('chart_paths', {}) %}
+  {% if charts %}
+    <div class="aa-card">
+      <div class="aa-card-header">
+        <h3 class="aa-card-title">Report-Ready Risk Charts (Generated via Matplotlib)</h3>
+        <a href="{{ url_for('reports.reports_hub', audit_id=audit.id) }}" class="small fw-semibold">Download PDF / CSV &rarr;</a>
+      </div>
+      <div class="row g-3">
+        {% for key, full_path in charts.items() %}
+          {% set fname = full_path.replace('\\', '/').split('/')[-1] %}
+          <div class="col-md-4">
+            <div class="border rounded p-2 bg-white text-center">
+              <img src="{{ url_for('reports.download_report', filename=fname, inline=1) }}" alt="{{ key }} chart" class="img-fluid rounded">
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if audit %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const stage = document.getElementById("aaAccessGraphStage");
+    const inspector = document.getElementById("aaGraphInspector");
+    const deptEl = document.getElementById("aaGraphDept");
+    const searchEl = document.getElementById("aaGraphSearch");
+    const highRiskEl = document.getElementById("aaGraphHighRisk");
+    const refreshBtn = document.getElementById("aaGraphRefreshBtn");
+
+    async function loadGraph() {
+      if (!stage || !window.AccessAuditCharts) return;
+      const params = new URLSearchParams();
+      if (deptEl && deptEl.value) params.set("department", deptEl.value);
+      if (searchEl && searchEl.value.trim()) params.set("user", searchEl.value.trim());
+      if (highRiskEl && highRiskEl.checked) params.set("high_risk_only", "1");
+
+      stage.innerHTML = '<div class="py-5 text-center text-muted small">Loading relationship graph...</div>';
+      try {
+        const resp = await fetch("/audit/api/graph/{{ audit.id }}?" + params.toString());
+        const data = await resp.json();
+        window.AccessAuditCharts.renderAccessGraph(stage, data, inspector);
+      } catch (_err) {
+        stage.innerHTML = '<div class="aa-alert aa-alert-danger">Failed to render access graph.</div>';
+      }
+    }
+
+    if (refreshBtn) refreshBtn.addEventListener("click", loadGraph);
+    if (deptEl) deptEl.addEventListener("change", loadGraph);
+    if (highRiskEl) highRiskEl.addEventListener("change", loadGraph);
+    loadGraph();
+  });
+</script>
+{% endif %}
+{% endblock %}

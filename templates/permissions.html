@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Permission Matrix — AccessAudit{% endblock %}
+{% block page_title %}Permission Matrix, Roles &amp; Entitlement Catalog{% endblock %}
+
+{% block content %}
+{% if not audit %}
+  <div class="aa-card text-center py-5">
+    <h2 class="h5 fw-semibold mb-2">No permission data available</h2>
+    <p class="text-secondary mb-3">Run an audit first to inspect the User &times; Role &times; Permission matrix.</p>
+    <a href="{{ url_for('upload.upload_data') }}" class="btn btn-primary">Upload CSV Files</a>
+  </div>
+{% else %}
+  <form method="get" action="{{ url_for('permissions.permission_matrix', audit_id=audit.id) }}" class="aa-filter-bar">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Filter Matrix or Catalog</label>
+        <input type="text" name="search" value="{{ search }}" data-table-filter="aaPermMatrixTable" class="form-control form-control-sm" placeholder="Search user, role, or permission...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Department</label>
+        <select name="department" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Catalog Sensitivity</label>
+        <select name="sensitivity" class="form-select form-select-sm">
+          <option value="">All Levels</option>
+          {% for s in ['Critical', 'High', 'Medium', 'Low'] %}
+            <option value="{{ s }}" {% if selected_sensitivity == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">Apply</button>
+        <a href="{{ url_for('permissions.permission_matrix', audit_id=audit.id) }}" class="btn btn-warm btn-sm">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- View Switcher -->
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-semibold text-dark" data-bs-toggle="tab" data-bs-target="#tab-matrix" type="button" role="tab">
+        User &times; Role &times; Permission Matrix ({{ users|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold text-dark" data-bs-toggle="tab" data-bs-target="#tab-roles" type="button" role="tab">
+        Role Definitions ({{ roles|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold text-dark" data-bs-toggle="tab" data-bs-target="#tab-perms" type="button" role="tab">
+        Permission Catalog ({{ permissions|length }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Tab 1: User Permission Matrix -->
+    <div class="tab-pane fade show active" id="tab-matrix" role="tabpanel">
+      <div class="aa-card">
+        <div class="aa-card-header">
+          <h2 class="aa-card-title">Effective Entitlement Matrix</h2>
+          <div class="small text-muted">
+            <span class="aa-perm-tag excess-gap">Highlighted tag</span> = exceeds department least-privilege baseline
+          </div>
+        </div>
+        <div class="aa-table-wrap">
+          <table class="aa-table" id="aaPermMatrixTable" data-sortable="true">
+            <thead>
+              <tr>
+                <th data-sort="text">Identity</th>
+                <th data-sort="text">Department</th>
+                <th data-sort="text">Assigned Roles</th>
+                <th>Effective Permissions</th>
+                <th data-sort="number">Risk</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td data-val="{{ u.name }}">
+                    <div class="fw-semibold">{{ u.name }}</div>
+                    <div class="small text-muted font-mono">{{ u.user_id }} · {{ u.status }}</div>
+                  </td>
+                  <td data-val="{{ u.department }}">{{ u.department }}</td>
+                  <td>
+                    {% for r in u.assigned_roles %}
+                      <span class="aa-chip {% if r.is_privileged %}aa-chip-priv{% endif %}">{{ r.role_name }}</span>
+                    {% else %}
+                      <span class="text-muted small">Unassigned</span>
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% for p in u.effective_permissions %}
+                      <span class="aa-perm-tag {% if p in u.least_privilege_gap %}excess-gap{% endif %}">{{ p }}</span>
+                    {% else %}
+                      <span class="text-muted small">None</span>
+                    {% endfor %}
+                  </td>
+                  <td data-val="{{ u.risk_score }}">
+                    <span class="aa-pill {{ u.risk_level|risk_badge_class }} font-mono">{{ u.risk_score }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Roles -->
+    <div class="tab-pane fade" id="tab-roles" role="tabpanel">
+      <div class="aa-card">
+        <div class="aa-card-header">
+          <h2 class="aa-card-title">Role Catalog &amp; Privilege Tiers</h2>
+        </div>
+        <div class="aa-table-wrap">
+          <table class="aa-table" data-sortable="true">
+            <thead>
+              <tr>
+                <th data-sort="text">Role ID</th>
+                <th data-sort="text">Role Name</th>
+                <th data-sort="text">Privilege Tier</th>
+                <th data-sort="number">Assigned Users</th>
+                <th>Permissions Included</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in roles %}
+                <tr>
+                  <td class="font-mono fw-semibold" data-val="{{ r.role_id }}">{{ r.role_id }}</td>
+                  <td data-val="{{ r.role_name }}">
+                    <div class="fw-semibold">{{ r.role_name }}</div>
+                    <div class="small text-muted">{{ r.description or '—' }}</div>
+                  </td>
+                  <td data-val="{{ r.privilege_level }}">
+                    <span class="aa-pill {{ r.privilege_level|risk_badge_class }}">{{ r.privilege_level }}</span>
+                  </td>
+                  <td class="font-mono fw-semibold" data-val="{{ r.assigned_user_count }}">{{ r.assigned_user_count }}</td>
+                  <td>
+                    {% for p in r.permissions %}
+                      <span class="aa-chip">{{ p }}</span>
+                    {% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Permissions Catalog -->
+    <div class="tab-pane fade" id="tab-perms" role="tabpanel">
+      <div class="aa-card">
+        <div class="aa-card-header">
+          <h2 class="aa-card-title">Permission Blast Radius &amp; Sensitivity</h2>
+        </div>
+        <div class="aa-table-wrap">
+          <table class="aa-table" data-sortable="true">
+            <thead>
+              <tr>
+                <th data-sort="text">Permission</th>
+                <th data-sort="text">Category</th>
+                <th data-sort="text">Sensitivity</th>
+                <th data-sort="number">Roles</th>
+                <th data-sort="number">Users Holding</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in permissions %}
+                <tr>
+                  <td class="font-mono fw-semibold" data-val="{{ p.permission_name }}">{{ p.permission_name }}</td>
+                  <td data-val="{{ p.category }}">{{ p.category }}</td>
+                  <td data-val="{{ p.sensitivity }}">
+                    <span class="aa-pill {{ p.sensitivity|risk_badge_class }}">
+                      <span class="aa-dot aa-dot-{{ p.sensitivity|lower }}"></span>
+                      {{ p.sensitivity }}
+                    </span>
+                  </td>
+                  <td class="font-mono" data-val="{{ p.role_count }}">{{ p.role_count }}</td>
+                  <td class="font-mono fw-semibold" data-val="{{ p.user_count }}">{{ p.user_count }}</td>
+                  <td class="small text-secondary">{{ p.description or '—' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

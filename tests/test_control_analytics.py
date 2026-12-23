@@ -68,3 +68,9 @@ def test_dormant_ratio_capped_at_hundred():
 def test_zero_control_counts_zero_shares():
     rows = compute_control_share_breakdown({})
     assert all(r["share_pct"] == 0.0 for r in rows)
+
+
+def test_controls_api_security_headers(app_factory):
+    resp = app_factory("ctrlhdr").test_client().get("/api/analytics/controls")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"

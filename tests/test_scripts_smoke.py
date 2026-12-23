@@ -22,3 +22,9 @@ def test_check_quality_cli_main_exits_zero():
     from scripts.check_quality import main
 
     assert main() == 0
+
+
+def test_verify_platform_cli_main_exits_zero():
+    from scripts.verify_platform import main
+
+    assert main() == 0

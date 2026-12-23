@@ -56,3 +56,30 @@ def summarize_dormant_risk_ratio(audit: dict[str, Any]) -> dict[str, Any]:
     inactive_risk = max(0, int(audit.get("inactive_risk_count", 0)))
     pct = min(100.0, round((inactive_risk / total_users) * 100.0, 1))
     return {"inactive_risk_count": inactive_risk, "exposed_user_pct": pct}
+
+
+def classify_org_control_band(high_risk_pct: float) -> str:
+    """Classify organizational IAM risk band from high-risk identity ratio."""
+    val = float(high_risk_pct)
+    if val >= 40.0:
+        return "Action-Required"
+    if val >= 15.0:
+        return "Watch"
+    return "Clear"
+
+
+def summarize_audit_controls(audit: dict[str, Any]) -> dict[str, Any]:
+    """Build full IAM control distribution and hotspot snapshot for one audit."""
+    depts = audit.get("summary", {}).get("departments", audit.get("summary", {}).get("department_summaries", []))
+    total_users = max(1, int(audit.get("total_users", 0)))
+    high_users = max(0, int(audit.get("high_risk_users", 0)))
+    high_pct = round((high_users / total_users) * 100.0, 1)
+    return {
+        "audit_code": audit.get("audit_code", ""),
+        "high_risk_pct": high_pct,
+        "org_band": classify_org_control_band(high_pct),
+        "density": compute_privilege_risk_density(audit),
+        "control_breakdown": compute_control_share_breakdown(audit),
+        "department_hotspots": rank_department_hotspots(depts, limit=5),
+        "dormant_exposure": summarize_dormant_risk_ratio(audit),
+    }

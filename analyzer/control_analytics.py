@@ -1,0 +1,25 @@
+"""IAM control distribution, SoD density, and department exposure analytics."""
+
+from __future__ import annotations
+
+from typing import Any
+
+CONTROL_COLUMNS = (
+    ("excessive_access", "excessive_count"),
+    ("inactive_account", "inactive_risk_count"),
+    ("sod_conflict", "conflict_count"),
+    ("duplicate_role", "duplicate_count"),
+    ("department_outlier", "outlier_count"),
+)
+
+
+def compute_control_share_breakdown(audit: dict[str, Any]) -> list[dict[str, Any]]:
+    """Compute share percentage and volume per IAM control finding category."""
+    counts = {name: max(0, int(audit.get(col, 0))) for name, col in CONTROL_COLUMNS}
+    total = sum(counts.values())
+    rows: list[dict[str, Any]] = []
+    for name, _col in CONTROL_COLUMNS:
+        val = counts[name]
+        pct = round((val / total) * 100.0, 1) if total > 0 else 0.0
+        rows.append({"control": name, "count": val, "share_pct": pct})
+    return sorted(rows, key=lambda item: (-int(item["count"]), str(item["control"])))

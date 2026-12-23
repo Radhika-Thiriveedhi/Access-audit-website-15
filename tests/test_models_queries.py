@@ -43,3 +43,11 @@ def test_get_latest_audit_ordering(app_factory):
     with app.app_context():
         latest = get_latest_audit(get_db())
         assert latest is not None and latest["title"] == "Second Audit"
+
+
+def test_get_audit_by_id_missing_returns_none(app_factory):
+    from models.audit_model import get_audit_by_id
+
+    app = app_factory("noneid")
+    with app.app_context():
+        assert get_audit_by_id(get_db(), 12345) is None

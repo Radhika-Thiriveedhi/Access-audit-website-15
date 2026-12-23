@@ -31,3 +31,20 @@ def test_sample_dataset_risk_scoring_and_prioritization(tmp_path):
     priorities = [f["priority_score"] for f in result["findings"]]
     assert priorities == sorted(priorities, reverse=True)
     assert (tmp_path / "AUD-TEST-001_risk_distribution.png").exists()
+
+
+def test_classify_risk_level_boundaries():
+    from analyzer.risk_scorer import classify_risk_level
+
+    th = {"Critical": 75, "High": 50, "Medium": 25, "Low": 0}
+    assert classify_risk_level(75, th) == "Critical"
+    assert classify_risk_level(74.9, th) == "High"
+    assert classify_risk_level(50, th) == "High"
+    assert classify_risk_level(25, th) == "Medium"
+    assert classify_risk_level(24, th) == "Low"
+
+
+def test_risk_score_zero_clean_user():
+    from analyzer.risk_scorer import classify_risk_level
+
+    assert classify_risk_level(0.0, {"Critical": 75, "High": 50, "Medium": 25}) == "Low"

@@ -68,3 +68,19 @@ def api_audit_findings(audit_id: int):
         search=request.args.get("q", "").strip(),
     )
     return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(findings), "findings": findings})
+
+
+@api_bp.route("/audits/<int:audit_id>/users")
+def api_audit_users(audit_id: int):
+    """List audited user directories filtered by department or risk tier."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    users = get_audit_users(
+        get_db(),
+        audit["id"],
+        department=request.args.get("department", "").strip(),
+        risk_level=request.args.get("risk_level", "").strip(),
+        search=request.args.get("q", "").strip(),
+    )
+    return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(users), "users": users})

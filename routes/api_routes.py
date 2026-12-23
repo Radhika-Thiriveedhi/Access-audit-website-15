@@ -84,3 +84,13 @@ def api_audit_users(audit_id: int):
         search=request.args.get("q", "").strip(),
     )
     return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(users), "users": users})
+
+
+@api_bp.route("/audits/<int:audit_id>/departments")
+def api_audit_departments(audit_id: int):
+    """Expose per-department entitlement summary metrics for an audit."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    depts = audit.get("summary", {}).get("departments", [])
+    return jsonify({"ok": True, "audit_code": audit["audit_code"], "departments": depts})

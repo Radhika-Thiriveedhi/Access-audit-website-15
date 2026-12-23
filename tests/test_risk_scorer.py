@@ -61,3 +61,10 @@ def test_custom_weight_scales_score(tmp_path):
     u_low = {u["user_id"]: u["risk_score"] for u in r_low["users"]}
     u_high = {u["user_id"]: u["risk_score"] for u in r_high["users"]}
     assert u_high["U101"] >= u_low["U101"]
+
+
+def test_score_breakdown_present_for_flagged_users(tmp_path):
+    sample = BASE_DIR / "sample_data"
+    res = run_audit(sample / "users.csv", sample / "roles.csv", sample / "user_role_assignments.csv", audit_code="BRK-01", charts_output_dir=tmp_path)
+    u101 = [u for u in res["users"] if u["user_id"] == "U101"][0]
+    assert len(u101["score_breakdown"]) >= 1

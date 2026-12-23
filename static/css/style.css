@@ -639,3 +639,8 @@ textarea:focus-visible {
   }
 }
 /* aa-print-clean */
+
+
+.aa-kpi-card:hover {
+  border-color: var(--aa-pine);
+}

@@ -639,3 +639,13 @@ textarea:focus-visible {
   }
 }
 /* aa-print-clean */
+
+
+.aa-kpi-card:hover {
+  border-color: var(--aa-pine);
+}
+
+
+.aa-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

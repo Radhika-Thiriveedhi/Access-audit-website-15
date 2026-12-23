@@ -74,3 +74,11 @@ def test_suspended_account_with_role_flagged():
     )
     analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
     assert len(detect_inactive_accounts(users_stage["users_by_id"], policy)) == 1
+
+
+def test_roleless_inactive_user_clean():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U400", "name": "ExStaff", "department": "HR", "status": "Offboarded", "last_login": "2025-01-01"}], policy)
+    roles_stage = analyze_roles([{"role_id": "R1", "role_name": "Emp", "permissions": ["Read"]}], [], users_stage["users_by_id"], policy)
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert detect_inactive_accounts(users_stage["users_by_id"], policy) == []

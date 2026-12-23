@@ -30,3 +30,22 @@ def run_smoke_verification() -> dict:
             resp = client.get(path)
             if resp.status_code != 200:
                 raise RuntimeError(f"Smoke GET {path} failed: {resp.status_code}")
+        r = client.post("/audit/run-sample", follow_redirects=True)
+        if r.status_code != 200:
+            raise RuntimeError(f"Sample audit failed: {r.status_code}")
+        audits = client.get("/api/audits").get_json()["audits"]
+        aid = audits[0]["id"]
+        pdf = client.post("/reports/generate", data={"audit_id": aid, "report_type": "pdf"}, follow_redirects=True)
+        if pdf.status_code != 200:
+            raise RuntimeError("PDF report generation route failed")
+        return {"ok": True, "audit_code": audits[0]["audit_code"], "total_users": audits[0]["total_users"]}
+
+
+def main() -> int:
+    summary = run_smoke_verification()
+    print(f"smoke_complete={summary['ok']} audit_code={summary['audit_code']} users={summary['total_users']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

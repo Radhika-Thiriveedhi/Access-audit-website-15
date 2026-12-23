@@ -629,3 +629,13 @@ textarea:focus-visible {
     display: none !important;
   }
 }
+
+
+@media print {
+  body,
+  .aa-card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+/* aa-print-clean */

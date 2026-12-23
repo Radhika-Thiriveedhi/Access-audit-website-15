@@ -1,0 +1,5 @@
+[project]
+name = "accessaudit"
+version = "1.0.0"
+description = "Local IAM User Permission Risk & Least-Privilege Workbench."
+requires-python = ">=3.10"

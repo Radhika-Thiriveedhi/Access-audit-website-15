@@ -1,0 +1,5 @@
+# Phase 1 Changelog
+
+- Extracted `_style_horizontal_bar_chart` and `_audit_pdf_table_style` eliminating all Python code duplication.
+- Added `templates/_macros.html` consolidating report forms and department filter selects.
+- Hardened headers (`Cross-Origin-Opener-Policy: same-origin`), redirect safety validation, and CSRF checks.

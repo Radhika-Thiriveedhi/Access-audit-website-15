@@ -37,6 +37,7 @@ def resolve_audit(audit_id: int | None = None) -> tuple[dict[str, Any] | None, l
 
 def register_blueprints(app: Flask) -> None:
     """Register all AccessAudit route blueprints."""
+    from routes.api_routes import api_bp
     from routes.audit_routes import audit_bp
     from routes.history_routes import history_bp
     from routes.main_routes import main_bp
@@ -52,3 +53,4 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(permission_bp)
     app.register_blueprint(history_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp)

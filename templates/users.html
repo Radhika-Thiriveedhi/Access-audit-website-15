@@ -2,6 +2,7 @@
 {% block title %}User Accounts — AccessAudit{% endblock %}
 {% block page_title %}Audited User Accounts &amp; Risk Directory{% endblock %}
 
+{% from "_macros.html" import department_filter_col %}
 {% block content %}
 {% if not audit %}
   <div class="aa-card text-center py-5">
@@ -16,15 +17,7 @@
         <label class="form-label small fw-semibold mb-1">Search User</label>
         <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="ID, name, email, job title...">
       </div>
-      <div class="col-md-3">
-        <label class="form-label small fw-semibold mb-1">Department</label>
-        <select name="department" class="form-select form-select-sm">
-          <option value="">All Departments</option>
-          {% for d in departments %}
-            <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
-          {% endfor %}
-        </select>
-      </div>
+      {{ department_filter_col(departments, selected_dept, "col-md-3") }}
       <div class="col-md-2">
         <label class="form-label small fw-semibold mb-1">Risk Tier</label>
         <select name="risk_level" class="form-select form-select-sm">

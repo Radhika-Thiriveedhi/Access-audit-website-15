@@ -103,3 +103,7 @@ pytest
 - `GET /api/health` & `GET /api/diagnostics`
 - `GET /api/audits`, `GET /api/audits/<id>/findings`, `GET /api/audits/<id>/users`
 - Full schemas: [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+
+## Engineering Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Policy Guide](docs/POLICY_CONFIGURATION.md) · [Testing Guide](docs/TESTING_GUIDE.md)

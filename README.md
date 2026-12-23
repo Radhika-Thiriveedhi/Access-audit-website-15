@@ -107,3 +107,7 @@ pytest
 ## Engineering Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Policy Guide](docs/POLICY_CONFIGURATION.md) · [Testing Guide](docs/TESTING_GUIDE.md)
+
+## Quality & Continuous Integration
+
+Pull requests run automated pytest verification, static AST/duplication checks (`scripts/check_quality.py`), and offline Flask smoke tests (`scripts/verify_platform.py`).

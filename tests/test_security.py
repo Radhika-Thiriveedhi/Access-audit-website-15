@@ -42,3 +42,9 @@ def test_runtime_config_audit_flags_dev_secret(app_factory):
     assert rep["csrf_enabled"] is True
     assert rep["httponly_cookie"] is True
     assert rep["weak_secret_warning"] is True
+
+
+def test_sanitize_csv_control_characters():
+    assert sanitize_csv_value("\tcmd").startswith("'")
+    assert sanitize_csv_value("\rcmd").startswith("'")
+    assert sanitize_csv_value(None) == ""

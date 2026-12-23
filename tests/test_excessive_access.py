@@ -48,3 +48,16 @@ def test_excessive_access_follows_company_policy():
     )
     analyze_permissions(users_stage_2["users_by_id"], roles_stage_2["roles_by_id"], {}, policy)
     assert detect_excessive_access(users_stage_2["users_by_id"], policy) == []
+
+
+def test_restricted_permission_in_finance_flagged():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U77", "name": "Devika", "department": "Finance", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [{"role_id": "R77", "role_name": "Ops Analyst", "permissions": ["Read", "Deploy Production"]}],
+        [{"user_id": "U77", "role_id": "R77"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert len(detect_excessive_access(users_stage["users_by_id"], policy)) >= 1

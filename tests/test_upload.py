@@ -139,3 +139,7 @@ def test_upload_rejects_missing_required_files(client):
         content_type="multipart/form-data",
     )
     assert resp.status_code == 400
+
+
+def test_unknown_route_renders_404(client):
+    assert client.get("/nonexistent-accessaudit-page").status_code == 404

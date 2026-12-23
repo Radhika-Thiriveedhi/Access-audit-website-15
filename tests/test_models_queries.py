@@ -51,3 +51,16 @@ def test_get_audit_by_id_missing_returns_none(app_factory):
     app = app_factory("noneid")
     with app.app_context():
         assert get_audit_by_id(get_db(), 12345) is None
+
+
+def test_audit_delete_cascades_children(app_factory):
+    from models.audit_model import delete_audit, get_audit_findings
+
+    app = app_factory("cascade")
+    app.test_client().post("/audit/run-sample")
+    with app.app_context():
+        db = get_db()
+        aid = list_audits(db)[0]["id"]
+        assert len(get_audit_findings(db, aid)) > 0
+        delete_audit(db, aid)
+        assert get_audit_findings(db, aid) == []

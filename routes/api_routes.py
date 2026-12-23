@@ -34,3 +34,20 @@ def api_health():
             "config_posture": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/audits")
+def api_list_audits():
+    """List saved IAM audit snapshots with summary counts."""
+    limit = min(100, max(1, request.args.get("limit", default=25, type=int)))
+    audits = list_audits(get_db(), limit=limit)
+    return jsonify({"ok": True, "count": len(audits), "audits": audits})
+
+
+@api_bp.route("/audits/<int:audit_id>")
+def api_get_audit(audit_id: int):
+    """Return high-level metrics and risk breakdown for one saved audit."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    return jsonify({"ok": True, "audit": audit})

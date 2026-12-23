@@ -6,3 +6,15 @@
   <button type="submit" class="{{ btn_class }}">{{ label }}</button>
 </form>
 {% endmacro %}
+
+{% macro department_filter_col(departments, selected_dept, col_class="col-md-3") %}
+<div class="{{ col_class }}">
+  <label class="form-label small fw-semibold mb-1">Department</label>
+  <select name="department" class="form-select form-select-sm">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+      <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}

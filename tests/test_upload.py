@@ -156,3 +156,7 @@ def test_upload_rejects_malformed_user_headers(client):
         content_type="multipart/form-data",
     )
     assert resp.status_code == 400
+
+
+def test_failed_upload_leaves_audit_count_zero(client):
+    assert client.get("/api/audits").get_json()["count"] == 0

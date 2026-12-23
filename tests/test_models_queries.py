@@ -31,3 +31,23 @@ def test_update_finding_review_persists(app_factory):
         assert res is not None and res["review_status"] == "Mitigated"
         updated = [f for f in get_audit_findings(db, aid) if f["id"] == fid][0]
         assert updated["review_status"] == "Mitigated"
+
+
+def test_get_latest_audit_ordering(app_factory):
+    from models.audit_model import get_latest_audit
+
+    app = app_factory("latest")
+    c = app.test_client()
+    c.post("/audit/run-sample", data={"audit_title": "First Audit"})
+    c.post("/audit/run-sample", data={"audit_title": "Second Audit"})
+    with app.app_context():
+        latest = get_latest_audit(get_db())
+        assert latest is not None and latest["title"] == "Second Audit"
+
+
+def test_get_audit_by_id_missing_returns_none(app_factory):
+    from models.audit_model import get_audit_by_id
+
+    app = app_factory("noneid")
+    with app.app_context():
+        assert get_audit_by_id(get_db(), 12345) is None

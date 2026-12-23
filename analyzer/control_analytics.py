@@ -32,3 +32,27 @@ def compute_privilege_risk_density(audit: dict[str, Any]) -> dict[str, Any]:
     density = round(findings / users, 3)
     band = "None" if findings == 0 else ("Critical" if density >= 1.2 else ("Elevated" if density >= 0.4 else "Low"))
     return {"findings": findings, "user_count": users, "findings_per_user": density, "band": band}
+
+
+def rank_department_hotspots(department_summaries: list[dict[str, Any]], limit: int = 5) -> list[dict[str, Any]]:
+    """Order department summaries by descending avg_risk_score and user_count."""
+    ordered = sorted(
+        department_summaries,
+        key=lambda d: (-float(d.get("avg_risk_score", 0.0)), -int(d.get("user_count", 0)), str(d.get("department", ""))),
+    )
+    return [
+        {
+            "department": str(d.get("department", "")),
+            "user_count": int(d.get("user_count", 0)),
+            "avg_risk_score": round(float(d.get("avg_risk_score", 0.0)), 1),
+        }
+        for d in ordered[: max(1, int(limit))]
+    ]
+
+
+def summarize_dormant_risk_ratio(audit: dict[str, Any]) -> dict[str, Any]:
+    """Compare inactive risk findings against total user population."""
+    total_users = max(1, int(audit.get("total_users", 0)))
+    inactive_risk = max(0, int(audit.get("inactive_risk_count", 0)))
+    pct = min(100.0, round((inactive_risk / total_users) * 100.0, 1))
+    return {"inactive_risk_count": inactive_risk, "exposed_user_pct": pct}

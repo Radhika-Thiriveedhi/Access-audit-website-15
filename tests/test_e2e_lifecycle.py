@@ -16,3 +16,15 @@ def test_custom_csv_upload_pipeline_and_review_flow(app_factory):
     audits = client.get("/api/audits").get_json()["audits"]
     assert audits[0]["title"] == "Q4 Finance IAM Check"
     assert audits[0]["conflict_count"] >= 1
+
+
+def test_review_then_delete_lifecycle(app_factory):
+    client = app_factory("e2edel").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    fid = client.get(f"/api/audits/{aid}/findings").get_json()["findings"][0]["id"]
+    client.post(f"/audit/finding/{fid}/review", data={"audit_id": aid, "review_status": "Confirmed Exception"})
+    f_match = [f for f in client.get(f"/api/audits/{aid}/findings").get_json()["findings"] if f["id"] == fid][0]
+    assert f_match["review_status"] == "Confirmed Exception"
+    client.post(f"/history/{aid}/delete")
+    assert client.get("/api/audits").get_json()["count"] == 0

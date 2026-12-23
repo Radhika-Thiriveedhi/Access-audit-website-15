@@ -48,3 +48,13 @@ def test_sanitize_csv_control_characters():
     assert sanitize_csv_value("\tcmd").startswith("'")
     assert sanitize_csv_value("\rcmd").startswith("'")
     assert sanitize_csv_value(None) == ""
+
+
+def test_csrf_token_generation_and_validation(app_factory):
+    from utils.security import generate_csrf_token, validate_csrf_token
+
+    app = app_factory("csrftok", csrf_enabled=True)
+    with app.test_request_context("/"):
+        tok = generate_csrf_token()
+        assert validate_csrf_token(tok) is True
+        assert validate_csrf_token("wrong-token") is False

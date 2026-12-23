@@ -48,3 +48,11 @@ def rank_department_hotspots(department_summaries: list[dict[str, Any]], limit: 
         }
         for d in ordered[: max(1, int(limit))]
     ]
+
+
+def summarize_dormant_risk_ratio(audit: dict[str, Any]) -> dict[str, Any]:
+    """Compare inactive risk findings against total user population."""
+    total_users = max(1, int(audit.get("total_users", 0)))
+    inactive_risk = max(0, int(audit.get("inactive_risk_count", 0)))
+    pct = min(100.0, round((inactive_risk / total_users) * 100.0, 1))
+    return {"inactive_risk_count": inactive_risk, "exposed_user_pct": pct}

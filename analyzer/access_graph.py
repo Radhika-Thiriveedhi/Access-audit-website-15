@@ -99,3 +99,16 @@ def build_access_graph(
             "edge_count": len(edges),
         },
     }
+
+
+def summarize_graph_topology(graph_payload: dict) -> dict[str, int]:
+    """Summarize node counts by type and total relationship edges."""
+    nodes = graph_payload.get("nodes", [])
+    edges = graph_payload.get("links", graph_payload.get("edges", []))
+    return {
+        "total_nodes": len(nodes),
+        "total_edges": len(edges),
+        "user_nodes": sum(1 for n in nodes if n.get("type") == "user"),
+        "role_nodes": sum(1 for n in nodes if n.get("type") == "role"),
+        "permission_nodes": sum(1 for n in nodes if n.get("type") == "permission"),
+    }

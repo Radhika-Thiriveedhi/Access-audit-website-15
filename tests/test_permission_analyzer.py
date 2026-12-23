@@ -98,3 +98,19 @@ def test_exact_duplicate_role_detected():
     analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
     dups = detect_duplicate_roles(users_stage["users_by_id"])
     assert len(dups) >= 1
+
+
+def test_subset_role_flagged_as_redundant():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U99", "name": "Priya", "department": "IT", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [
+            {"role_id": "R20", "role_name": "FullIT", "permissions": ["Read", "Write", "View Logs"]},
+            {"role_id": "R21", "role_name": "SubIT", "permissions": ["Read"]},
+        ],
+        [{"user_id": "U99", "role_id": "R20"}, {"user_id": "U99", "role_id": "R21"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert len(detect_duplicate_roles(users_stage["users_by_id"])) >= 1

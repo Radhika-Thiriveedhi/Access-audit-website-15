@@ -23,3 +23,12 @@ def compute_control_share_breakdown(audit: dict[str, Any]) -> list[dict[str, Any
         pct = round((val / total) * 100.0, 1) if total > 0 else 0.0
         rows.append({"control": name, "count": val, "share_pct": pct})
     return sorted(rows, key=lambda item: (-int(item["count"]), str(item["control"])))
+
+
+def compute_privilege_risk_density(audit: dict[str, Any]) -> dict[str, Any]:
+    """Calculate total control findings per user and classify organizational band."""
+    users = max(1, int(audit.get("total_users", 0)))
+    findings = sum(max(0, int(audit.get(col, 0))) for _name, col in CONTROL_COLUMNS)
+    density = round(findings / users, 3)
+    band = "None" if findings == 0 else ("Critical" if density >= 1.2 else ("Elevated" if density >= 0.4 else "Low"))
+    return {"findings": findings, "user_count": users, "findings_per_user": density, "band": band}

@@ -101,3 +101,12 @@ def api_active_policy():
     """Return active enterprise SoD and department baseline policy JSON."""
     policy = get_active_policy(get_db())
     return jsonify({"ok": True, "policy_name": policy.get("policy_name"), "policy": policy})
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Return active IAM policy control counts and diagnostic metadata."""
+    from analyzer.diagnostics import summarize_policy_controls
+
+    policy = get_active_policy(get_db())
+    return jsonify({"ok": True, "diagnostics": summarize_policy_controls(policy)})

@@ -17,3 +17,20 @@ def test_format_bytes_and_badges():
     assert format_bytes(1536) == "1.5 KB"
     assert risk_badge_class("Critical")
     assert category_label("sod_conflict")
+
+
+def test_upload_rejects_non_csv_extension(app_factory):
+    import io
+
+    client = app_factory("badext").test_client()
+    resp = client.post(
+        "/upload",
+        data={
+            "users_file": (io.BytesIO(b"not-a-csv"), "users.zip"),
+            "roles_file": (io.BytesIO(b"role_id,role_name,permissions\n"), "roles.csv"),
+            "assignments_file": (io.BytesIO(b"user_id,role_id\n"), "assign.csv"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 400
+    assert client.get("/api/audits").get_json()["count"] == 0

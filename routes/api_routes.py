@@ -84,3 +84,20 @@ def api_audit_users(audit_id: int):
         search=request.args.get("q", "").strip(),
     )
     return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(users), "users": users})
+
+
+@api_bp.route("/audits/<int:audit_id>/departments")
+def api_audit_departments(audit_id: int):
+    """Expose per-department entitlement summary metrics for an audit."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    depts = audit.get("summary", {}).get("departments", [])
+    return jsonify({"ok": True, "audit_code": audit["audit_code"], "departments": depts})
+
+
+@api_bp.route("/policy")
+def api_active_policy():
+    """Return active enterprise SoD and department baseline policy JSON."""
+    policy = get_active_policy(get_db())
+    return jsonify({"ok": True, "policy_name": policy.get("policy_name"), "policy": policy})

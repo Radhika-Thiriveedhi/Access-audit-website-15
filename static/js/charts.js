@@ -27,10 +27,17 @@
     return el;
   }
 
+  function setNoticeText(container, msg, extraClass) {
+    const notice = document.createElement("div");
+    notice.className = extraClass || "text-muted small py-4 text-center";
+    notice.textContent = msg;
+    container.replaceChildren(notice);
+  }
+
   function renderHorizontalBars(container, items, opts) {
-    container.innerHTML = "";
+    container.replaceChildren();
     if (!items || !items.length) {
-      container.innerHTML = '<div class="text-muted small py-4 text-center">No chart data available.</div>';
+      setNoticeText(container, "No chart data available.");
       return;
     }
 
@@ -111,14 +118,14 @@
   }
 
   function renderRiskDonut(container, distribution) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const tiers = ["Critical", "High", "Medium", "Low"];
     const total = tiers.reduce(function (acc, t) {
       return acc + (distribution[t] || 0);
     }, 0);
 
     if (!total) {
-      container.innerHTML = '<div class="text-muted small py-4 text-center">No identity records available.</div>';
+      setNoticeText(container, "No identity records available.");
       return;
     }
 
@@ -171,16 +178,16 @@
       const pct = Math.round((val / total) * 100);
       const row = document.createElement("div");
       row.className = "d-flex align-items-center justify-content-between py-1 border-bottom small";
-      row.innerHTML =
-        '<span><span class="aa-legend-swatch" style="background:' +
-        PALETTE[tier] +
-        '"></span>' +
-        tier +
-        '</span><strong class="font-mono">' +
-        val +
-        " (" +
-        pct +
-        "%)</strong>";
+      const leftWrap = document.createElement("span");
+      const swatch = document.createElement("span");
+      swatch.className = "aa-legend-swatch";
+      swatch.style.background = PALETTE[tier];
+      leftWrap.appendChild(swatch);
+      leftWrap.appendChild(document.createTextNode(tier));
+      const rightStrong = document.createElement("strong");
+      rightStrong.className = "font-mono";
+      rightStrong.textContent = val + " (" + pct + "%)";
+      row.replaceChildren(leftWrap, rightStrong);
       legend.appendChild(row);
     });
 
@@ -189,8 +196,22 @@
     container.appendChild(wrap);
   }
 
+  function appendSegments(target, parts) {
+    const frag = document.createDocumentFragment();
+    parts.forEach(function (part) {
+      if (part.bold) {
+        const el = document.createElement("strong");
+        el.textContent = part.text;
+        frag.appendChild(el);
+      } else {
+        frag.appendChild(document.createTextNode(part.text));
+      }
+    });
+    target.replaceChildren(frag);
+  }
+
   function renderAccessGraph(container, graphData, detailBox) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const nodes = graphData.nodes || [];
     const edges = graphData.edges || [];
 
@@ -199,7 +220,7 @@
     const perms = nodes.filter(function (n) { return n.type === "permission"; });
 
     if (!users.length) {
-      container.innerHTML = '<div class="text-muted small py-5 text-center">No matching users or edges for the selected filter.</div>';
+      setNoticeText(container, "No matching users or edges for the selected filter.", "text-muted small py-5 text-center");
       return;
     }
 
@@ -299,19 +320,36 @@
       if (detailBox && pos[selectedId]) {
         const n = pos[selectedId].node;
         if (n.type === "user") {
-          detailBox.innerHTML =
-            "<strong>" + n.label + "</strong> (" + n.raw_id + ") &middot; Dept: <strong>" + n.department +
-            "</strong> &middot; Status: <strong>" + n.status + "</strong> &middot; Risk: <strong>" + n.risk_score +
-            " (" + n.risk_level + ")</strong>";
+          appendSegments(detailBox, [
+            { text: n.label, bold: true },
+            { text: " (" + n.raw_id + ") · Dept: " },
+            { text: n.department, bold: true },
+            { text: " · Status: " },
+            { text: n.status, bold: true },
+            { text: " · Risk: " },
+            { text: n.risk_score + " (" + n.risk_level + ")", bold: true },
+          ]);
         } else if (n.type === "role") {
-          detailBox.innerHTML =
-            "Role <strong>" + n.label + "</strong> (" + n.raw_id + ") &middot; Privilege Tier: <strong>" +
-            n.privilege_level + "</strong> &middot; Assigned Users: <strong>" + n.assigned_user_count + "</strong>";
+          appendSegments(detailBox, [
+            { text: "Role " },
+            { text: n.label, bold: true },
+            { text: " (" + n.raw_id + ") · Privilege Tier: " },
+            { text: n.privilege_level, bold: true },
+            { text: " · Assigned Users: " },
+            { text: String(n.assigned_user_count), bold: true },
+          ]);
         } else {
-          detailBox.innerHTML =
-            "Permission <strong>" + n.label + "</strong> &middot; Category: <strong>" + n.category +
-            "</strong> &middot; Sensitivity: <strong>" + n.sensitivity + "</strong> &middot; Held by <strong>" +
-            n.user_count + "</strong> user(s)";
+          appendSegments(detailBox, [
+            { text: "Permission " },
+            { text: n.label, bold: true },
+            { text: " · Category: " },
+            { text: n.category, bold: true },
+            { text: " · Sensitivity: " },
+            { text: n.sensitivity, bold: true },
+            { text: " · Held by " },
+            { text: String(n.user_count), bold: true },
+            { text: " user(s)" },
+          ]);
         }
       }
     }

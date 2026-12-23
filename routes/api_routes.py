@@ -110,3 +110,23 @@ def api_diagnostics():
 
     policy = get_active_policy(get_db())
     return jsonify({"ok": True, "diagnostics": summarize_policy_controls(policy)})
+
+
+@api_bp.route("/analytics/controls")
+def api_workspace_controls():
+    """Return workspace-wide IAM control exposure and SoD conflict telemetry."""
+    from analyzer.control_analytics import summarize_workspace_controls
+
+    audits = list_audits(get_db(), limit=50)
+    return jsonify({"ok": True, "controls": summarize_workspace_controls(audits)})
+
+
+@api_bp.route("/audits/<int:audit_id>/controls")
+def api_audit_controls(audit_id: int):
+    """Return detailed control breakdown and department hotspots for one audit."""
+    from analyzer.control_analytics import summarize_audit_controls
+
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    return jsonify({"ok": True, "controls": summarize_audit_controls(audit)})

@@ -108,23 +108,7 @@ def generate_audit_charts(
         ]
         bars = ax.barh(dept_names, avg_scores, color=bar_colors, height=0.56)
         ax.set_xlim(0, 105)
-        ax.set_title("Average Risk Score by Department", fontsize=11, fontweight="bold", color="#1C1B18", pad=10)
-        ax.set_xlabel("Average Risk Score (0-100)", fontsize=9, color="#4A463F")
-        ax.grid(axis="x", linestyle="--", alpha=0.5, color="#D6D1C7")
-        ax.set_axisbelow(True)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        for bar in bars:
-            width = bar.get_width()
-            ax.text(
-                width + 1.2,
-                bar.get_y() + bar.get_height() / 2,
-                f"{width:.1f}",
-                va="center",
-                fontsize=8.5,
-                color="#1C1B18",
-                fontweight="bold",
-            )
+        _style_horizontal_bar_chart(ax, bars, "Average Risk Score by Department", "Average Risk Score (0-100)", "{:.1f}", 1.2)
         fig.tight_layout()
         dept_chart_path = out_path / f"{audit_code}_department_risk.png"
         fig.savefig(dept_chart_path, dpi=150)
@@ -146,23 +130,7 @@ def generate_audit_charts(
         labels = [label_map.get(k, k) for k, _ in items]
         values = [v for _, v in items]
         bars = ax.barh(labels, values, color="#1B4D3E", height=0.55)
-        ax.set_title("Audit Findings by Control Category", fontsize=11, fontweight="bold", color="#1C1B18", pad=10)
-        ax.set_xlabel("Finding Count", fontsize=9, color="#4A463F")
-        ax.grid(axis="x", linestyle="--", alpha=0.5, color="#D6D1C7")
-        ax.set_axisbelow(True)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        for bar in bars:
-            width = bar.get_width()
-            ax.text(
-                width + 0.15,
-                bar.get_y() + bar.get_height() / 2,
-                f"{int(width)}",
-                va="center",
-                fontsize=8.5,
-                color="#1C1B18",
-                fontweight="bold",
-            )
+        _style_horizontal_bar_chart(ax, bars, "Audit Findings by Control Category", "Finding Count", "{:.0f}", 0.15)
         fig.tight_layout()
         cat_chart_path = out_path / f"{audit_code}_findings_category.png"
         fig.savefig(cat_chart_path, dpi=150)

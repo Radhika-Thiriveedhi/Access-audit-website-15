@@ -62,3 +62,12 @@ def test_api_endpoints_carry_security_headers(app_factory):
         resp = client.get(ep)
         assert resp.headers.get("X-Content-Type-Options") == "nosniff"
         assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_audit_detail_api_payload_keys(app_factory):
+    client = app_factory("keys").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    detail = client.get(f"/api/audits/{aid}").get_json()["audit"]
+    for key in ("audit_code", "total_users", "high_risk_users", "overall_risk_score", "overall_risk_level"):
+        assert key in detail

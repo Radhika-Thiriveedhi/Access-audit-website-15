@@ -1,0 +1,18 @@
+"""Pytest checks verifying offline QA and platform smoke scripts stay green."""
+
+from scripts.check_quality import collect_quality_report
+
+
+def test_quality_report_shows_zero_issues_and_dupes():
+    rep = collect_quality_report()
+    assert rep["issues"] == []
+    assert rep["code_dupes"] == 0
+    assert rep["html_dupes"] == 0
+
+
+def test_verify_platform_smoke_passes():
+    from scripts.verify_platform import run_smoke_verification
+
+    res = run_smoke_verification()
+    assert res["ok"] is True
+    assert res["total_users"] >= 5

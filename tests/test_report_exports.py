@@ -22,3 +22,13 @@ def test_csv_evidence_export_passes_formula_guard(app_factory):
     assert len(csv_files) == 1
     check = inspect_exported_csv_safety(csv_files[0].read_text(encoding="utf-8"))
     assert check["valid"] is True
+
+
+def test_reports_hub_lists_generated_files(app_factory):
+    client = app_factory("rephub").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    client.post("/reports/generate", data={"audit_id": aid, "report_type": "pdf"})
+    hub = client.get("/reports")
+    assert hub.status_code == 200
+    assert b".pdf" in hub.data

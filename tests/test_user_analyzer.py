@@ -54,3 +54,16 @@ def test_analyze_users_status_and_dormancy():
     assert result["users_by_id"]["U103"]["is_inactive"] is True
     assert result["users_by_id"]["U115"]["is_dormant"] is True
     assert result["users_by_id"]["U101"]["is_dormant"] is False
+
+
+def test_terminated_and_disabled_marked_inactive():
+    policy = get_default_policy()
+    out = analyze_users(
+        [
+            {"user_id": "U9", "name": "A", "department": "HR", "status": " disabled ", "last_login": ""},
+            {"user_id": "U10", "name": "B", "department": "IT", "status": "Terminated", "last_login": "2026-11-01"},
+        ],
+        policy,
+        reference_date=date(2026, 12, 20),
+    )
+    assert out["inactive_users"] == 2

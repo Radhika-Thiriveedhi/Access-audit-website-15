@@ -44,3 +44,8 @@ def test_controls_api_integration(app_factory):
     aid = client.get("/api/audits").get_json()["audits"][0]["id"]
     single = client.get(f"/api/audits/{aid}/controls").get_json()
     assert single["ok"] is True and len(single["controls"]["department_hotspots"]) >= 2
+
+
+def test_missing_audit_controls_returns_404(app_factory):
+    resp = app_factory("ctrl404").test_client().get("/api/audits/4040/controls")
+    assert resp.status_code == 404

@@ -34,3 +34,13 @@ def test_hotspots_and_empty_workspace():
     )
     assert len(top) == 1 and top[0]["department"] == "Finance"
     assert summarize_workspace_controls([])["total_audits"] == 0
+
+
+def test_controls_api_integration(app_factory):
+    client = app_factory("ctrlapi").test_client()
+    client.post("/audit/run-sample")
+    ws = client.get("/api/analytics/controls").get_json()
+    assert ws["ok"] is True and ws["controls"]["total_audits"] == 1
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    single = client.get(f"/api/audits/{aid}/controls").get_json()
+    assert single["ok"] is True and len(single["controls"]["department_hotspots"]) >= 2

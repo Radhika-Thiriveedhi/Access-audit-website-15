@@ -74,7 +74,10 @@
       if (!auditId || !userId || !dossierBody) return;
 
       if (dossierTitle) dossierTitle.textContent = "Identity Access Dossier — " + userId;
-      dossierBody.innerHTML = '<div class="py-4 text-center text-muted">Loading access dossier...</div>';
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "py-4 text-center text-muted";
+      loadingDiv.textContent = "Loading access dossier...";
+      dossierBody.replaceChildren(loadingDiv);
 
       if (window.bootstrap && dossierModalEl) {
         window.bootstrap.Modal.getOrCreateInstance(dossierModalEl).show();
@@ -147,7 +150,10 @@
           '<div class="mb-3"><div class="aa-eyebrow mb-1">Risk Score Breakdown</div><ul class="list-unstyled mb-0 small">' + scoreRows + "</ul></div>" +
           '<div><div class="aa-eyebrow mb-2">Triggered Findings &amp; Remediation</div>' + findingsHtml + "</div>";
       } catch (err) {
-        dossierBody.innerHTML = '<div class="aa-alert aa-alert-danger">' + escHtml(err.message) + "</div>";
+        const errEl = document.createElement("div");
+        errEl.className = "aa-alert aa-alert-danger";
+        errEl.textContent = err.message;
+        dossierBody.replaceChildren(errEl);
       }
     });
   });

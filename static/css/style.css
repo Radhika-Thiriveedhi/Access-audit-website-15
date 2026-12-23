@@ -619,3 +619,23 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@media print {
+  .aa-sidebar,
+  .aa-topbar,
+  .aa-filter-bar,
+  .btn {
+    display: none !important;
+  }
+}
+
+
+@media print {
+  body,
+  .aa-card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+/* aa-print-clean */

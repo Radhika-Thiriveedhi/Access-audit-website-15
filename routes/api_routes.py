@@ -1,0 +1,36 @@
+"""Read-only JSON REST endpoints for health, audit metrics, policy, and analytics."""
+
+from __future__ import annotations
+
+from flask import Blueprint, current_app, jsonify, request
+
+from database.db import get_db
+from models.audit_model import get_active_policy, get_audit_by_id, get_audit_findings, list_audits
+from models.user_model import get_audit_users
+from utils.security import audit_runtime_config
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+def _load_audit_or_404(audit_id: int):
+    audit = get_audit_by_id(get_db(), audit_id)
+    if audit is None:
+        return None, (jsonify({"ok": False, "error": "Audit snapshot not found."}), 404)
+    return audit, None
+
+
+@api_bp.route("/health")
+def api_health():
+    """Return service health, SQLite audit count, and runtime security posture."""
+    db = get_db()
+    cnt = int(db.execute("SELECT COUNT(*) FROM audits").fetchone()[0])
+    tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+    return jsonify(
+        {
+            "ok": True,
+            "service": "accessaudit",
+            "total_audits": cnt,
+            "table_count": len(tables),
+            "config_posture": audit_runtime_config(current_app.config),
+        }
+    )

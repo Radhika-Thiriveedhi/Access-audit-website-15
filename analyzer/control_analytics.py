@@ -83,3 +83,18 @@ def summarize_audit_controls(audit: dict[str, Any]) -> dict[str, Any]:
         "department_hotspots": rank_department_hotspots(depts, limit=5),
         "dormant_exposure": summarize_dormant_risk_ratio(audit),
     }
+
+
+def summarize_workspace_controls(audits: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate IAM risk telemetry across stored workspace audit snapshots."""
+    if not audits:
+        return {"total_audits": 0, "avg_risk_score": 0.0, "total_conflicts": 0, "latest_band": "Clear"}
+    avg_score = round(sum(float(a.get("overall_risk_score", 0.0)) for a in audits) / len(audits), 1)
+    total_conflicts = sum(int(a.get("conflict_count", 0)) for a in audits)
+    latest = summarize_audit_controls(audits[0])
+    return {
+        "total_audits": len(audits),
+        "avg_risk_score": avg_score,
+        "total_conflicts": total_conflicts,
+        "latest_band": latest["org_band"],
+    }

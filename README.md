@@ -97,3 +97,9 @@ Open `http://127.0.0.1:5055` in your browser, click **Run Audit on Sample Datase
 ```bash
 pytest
 ```
+
+## JSON API Endpoints
+
+- `GET /api/health` & `GET /api/diagnostics`
+- `GET /api/audits`, `GET /api/audits/<id>/findings`, `GET /api/audits/<id>/users`
+- Full schemas: [docs/API_REFERENCE.md](docs/API_REFERENCE.md)

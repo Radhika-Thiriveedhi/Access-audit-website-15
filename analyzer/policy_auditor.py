@@ -18,3 +18,12 @@ def validate_policy_consistency(policy: dict[str, Any]) -> list[str]:
         if len(pair) != 2 or pair[0] == pair[1]:
             warnings.append(f"SoD rule #{idx} must specify two distinct permissions.")
     return warnings
+
+
+def check_department_policy_shape(policy: dict[str, Any]) -> dict[str, bool]:
+    """Return completeness map verifying each department defines expected permissions."""
+    depts = policy.get("department_policies", {})
+    return {
+        dept: bool(cfg.get("expected_roles") and cfg.get("expected_permissions") is not None)
+        for dept, cfg in depts.items()
+    }

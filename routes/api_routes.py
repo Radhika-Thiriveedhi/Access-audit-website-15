@@ -94,3 +94,10 @@ def api_audit_departments(audit_id: int):
         return err
     depts = audit.get("summary", {}).get("departments", [])
     return jsonify({"ok": True, "audit_code": audit["audit_code"], "departments": depts})
+
+
+@api_bp.route("/policy")
+def api_active_policy():
+    """Return active enterprise SoD and department baseline policy JSON."""
+    policy = get_active_policy(get_db())
+    return jsonify({"ok": True, "policy_name": policy.get("policy_name"), "policy": policy})

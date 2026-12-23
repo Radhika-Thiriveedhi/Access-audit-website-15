@@ -196,8 +196,22 @@
     container.appendChild(wrap);
   }
 
+  function appendSegments(target, parts) {
+    const frag = document.createDocumentFragment();
+    parts.forEach(function (part) {
+      if (part.bold) {
+        const el = document.createElement("strong");
+        el.textContent = part.text;
+        frag.appendChild(el);
+      } else {
+        frag.appendChild(document.createTextNode(part.text));
+      }
+    });
+    target.replaceChildren(frag);
+  }
+
   function renderAccessGraph(container, graphData, detailBox) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const nodes = graphData.nodes || [];
     const edges = graphData.edges || [];
 
@@ -206,7 +220,7 @@
     const perms = nodes.filter(function (n) { return n.type === "permission"; });
 
     if (!users.length) {
-      container.innerHTML = '<div class="text-muted small py-5 text-center">No matching users or edges for the selected filter.</div>';
+      setNoticeText(container, "No matching users or edges for the selected filter.", "text-muted small py-5 text-center");
       return;
     }
 
@@ -306,19 +320,36 @@
       if (detailBox && pos[selectedId]) {
         const n = pos[selectedId].node;
         if (n.type === "user") {
-          detailBox.innerHTML =
-            "<strong>" + n.label + "</strong> (" + n.raw_id + ") &middot; Dept: <strong>" + n.department +
-            "</strong> &middot; Status: <strong>" + n.status + "</strong> &middot; Risk: <strong>" + n.risk_score +
-            " (" + n.risk_level + ")</strong>";
+          appendSegments(detailBox, [
+            { text: n.label, bold: true },
+            { text: " (" + n.raw_id + ") · Dept: " },
+            { text: n.department, bold: true },
+            { text: " · Status: " },
+            { text: n.status, bold: true },
+            { text: " · Risk: " },
+            { text: n.risk_score + " (" + n.risk_level + ")", bold: true },
+          ]);
         } else if (n.type === "role") {
-          detailBox.innerHTML =
-            "Role <strong>" + n.label + "</strong> (" + n.raw_id + ") &middot; Privilege Tier: <strong>" +
-            n.privilege_level + "</strong> &middot; Assigned Users: <strong>" + n.assigned_user_count + "</strong>";
+          appendSegments(detailBox, [
+            { text: "Role " },
+            { text: n.label, bold: true },
+            { text: " (" + n.raw_id + ") · Privilege Tier: " },
+            { text: n.privilege_level, bold: true },
+            { text: " · Assigned Users: " },
+            { text: String(n.assigned_user_count), bold: true },
+          ]);
         } else {
-          detailBox.innerHTML =
-            "Permission <strong>" + n.label + "</strong> &middot; Category: <strong>" + n.category +
-            "</strong> &middot; Sensitivity: <strong>" + n.sensitivity + "</strong> &middot; Held by <strong>" +
-            n.user_count + "</strong> user(s)";
+          appendSegments(detailBox, [
+            { text: "Permission " },
+            { text: n.label, bold: true },
+            { text: " · Category: " },
+            { text: n.category, bold: true },
+            { text: " · Sensitivity: " },
+            { text: n.sensitivity, bold: true },
+            { text: " · Held by " },
+            { text: String(n.user_count), bold: true },
+            { text: " user(s)" },
+          ]);
         }
       }
     }

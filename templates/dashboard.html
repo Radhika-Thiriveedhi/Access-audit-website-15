@@ -24,12 +24,8 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
       <a href="{{ url_for('audit.audit_results', audit_id=audit.id) }}" class="btn btn-warm btn-sm">Review Findings</a>
-      <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="audit_id" value="{{ audit.id }}">
-        <input type="hidden" name="report_type" value="pdf">
-        <button type="submit" class="btn btn-primary btn-sm">Download PDF Report</button>
-      </form>
+      {% from "_macros.html" import report_export_form %}
+      {{ report_export_form(audit.id, csrf_token(), "pdf", "Download PDF Report", "btn btn-primary btn-sm") }}
     </div>
   </div>
 

@@ -644,3 +644,8 @@ textarea:focus-visible {
 .aa-kpi-card:hover {
   border-color: var(--aa-pine);
 }
+
+
+.aa-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

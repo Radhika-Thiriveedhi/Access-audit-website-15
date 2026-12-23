@@ -57,3 +57,20 @@ def test_recent_login_within_threshold_is_clean():
     )
     analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
     assert detect_inactive_accounts(users_stage["users_by_id"], policy) == []
+
+
+def test_suspended_account_with_role_flagged():
+    policy = get_default_policy()
+    users_stage = analyze_users(
+        [{"user_id": "U302", "name": "Rohan", "department": "Sales", "status": "Suspended", "last_login": "2026-12-15"}],
+        policy,
+        reference_date=date(2026, 12, 20),
+    )
+    roles_stage = analyze_roles(
+        [{"role_id": "R02", "role_name": "Employee", "permissions": ["Read"]}],
+        [{"user_id": "U302", "role_id": "R02"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert len(detect_inactive_accounts(users_stage["users_by_id"], policy)) == 1

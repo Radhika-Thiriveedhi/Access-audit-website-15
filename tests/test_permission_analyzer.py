@@ -84,3 +84,17 @@ def test_duplicate_and_redundant_role_detection():
     assert len(findings) == 2
     assert any(f["user_id"] == "U104" and f["evidence"]["duplicate_type"] == "exact_duplicate" for f in findings)
     assert any(f["user_id"] == "U106" and f["evidence"]["duplicate_type"] == "redundant_subset" for f in findings)
+
+
+def test_exact_duplicate_role_detected():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U88", "name": "Tanu", "department": "IT", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [{"role_id": "R02", "role_name": "Employee", "permissions": ["Read"]}],
+        [{"user_id": "U88", "role_id": "R02"}, {"user_id": "U88", "role_id": "R02"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    dups = detect_duplicate_roles(users_stage["users_by_id"])
+    assert len(dups) >= 1

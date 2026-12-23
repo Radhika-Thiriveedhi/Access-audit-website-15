@@ -40,3 +40,32 @@ def test_detects_cross_role_sod_conflict():
     assert set(c["evidence"]["conflicting_permissions"]) == {"Create Vendor", "Approve Payments"}
     assert "Vendor Manager" in c["evidence"]["role_sources"]["Create Vendor"]
     assert "Payment Approver" in c["evidence"]["role_sources"]["Approve Payments"]
+
+
+def test_no_conflict_when_incompatible_perms_absent():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U201", "name": "Dev", "department": "IT", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [{"role_id": "R10", "role_name": "Viewer", "permissions": ["Read", "View Logs"]}],
+        [{"user_id": "U201", "role_id": "R10"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert detect_sod_conflicts(users_stage["users_by_id"], policy) == []
+
+
+def test_detects_deploy_and_approve_change_conflict():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U202", "name": "Meera", "department": "Engineering", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [
+            {"role_id": "R11", "role_name": "Deployer", "permissions": ["Deploy Production"]},
+            {"role_id": "R12", "role_name": "CAB Approver", "permissions": ["Approve Change"]},
+        ],
+        [{"user_id": "U202", "role_id": "R11"}, {"user_id": "U202", "role_id": "R12"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert len(detect_sod_conflicts(users_stage["users_by_id"], policy)) == 1

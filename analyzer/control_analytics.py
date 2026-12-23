@@ -98,3 +98,10 @@ def summarize_workspace_controls(audits: list[dict[str, Any]]) -> dict[str, Any]
         "total_conflicts": total_conflicts,
         "latest_band": latest["org_band"],
     }
+
+
+def calculate_sod_concentration(audit: dict[str, Any]) -> dict[str, Any]:
+    """Measure Segregation-of-Duties conflict density relative to active accounts."""
+    active = max(1, int(audit.get("active_users", 0)))
+    conflicts = max(0, int(audit.get("conflict_count", 0)))
+    return {"conflict_count": conflicts, "conflicts_per_active_user": round(conflicts / active, 3)}

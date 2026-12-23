@@ -10,3 +10,8 @@
 - `GET /api/audits/<id>/users` — Audited user directory.
 - `GET /api/audits/<id>/departments` — Department summary metrics.
 - `GET /api/policy` & `GET /api/diagnostics` — Baseline policy & control inventory.
+
+## Control Analytics Endpoints
+
+- `GET /api/analytics/controls` — Workspace IAM control & conflict summary.
+- `GET /api/audits/<id>/controls` — Per-audit control breakdown & department hotspots.

@@ -34,3 +34,11 @@ def api_health():
             "config_posture": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/audits")
+def api_list_audits():
+    """List saved IAM audit snapshots with summary counts."""
+    limit = min(100, max(1, request.args.get("limit", default=25, type=int)))
+    audits = list_audits(get_db(), limit=limit)
+    return jsonify({"ok": True, "count": len(audits), "audits": audits})

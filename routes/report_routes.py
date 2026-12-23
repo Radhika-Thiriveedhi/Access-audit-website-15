@@ -54,6 +54,21 @@ _RL_PAPER = colors.HexColor("#FAF8F4")
 _RL_BURGUNDY = colors.HexColor("#9E2A2B")
 
 
+def _audit_pdf_table_style() -> TableStyle:
+    """Shared archival paper table styling for PDF audit exports."""
+    return TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), _RL_STONE),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, _RL_PAPER]),
+            ("BOX", (0, 0), (-1, -1), 0.7, _RL_BORDER),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, _RL_BORDER),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]
+    )
+
+
 def _generate_pdf_report(bundle: dict[str, Any], output_path: Path, charts_dir: Path) -> None:
     """Build a multi-section executive ReportLab PDF report with embedded Matplotlib charts."""
     audit = bundle["audit"]

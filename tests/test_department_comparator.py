@@ -33,3 +33,10 @@ def test_summary_counters_consistent(tmp_path):
     s = res["summary"]
     assert s["total_users"] == s["active_users"] + s["inactive_users"]
     assert 0.0 <= s["overall_risk_score"] <= 100.0
+
+
+def test_least_privilege_gap_in_non_it(tmp_path):
+    sample = BASE_DIR / "sample_data"
+    res = run_audit(sample / "users.csv", sample / "roles.csv", sample / "user_role_assignments.csv", audit_code="LP-01", charts_output_dir=tmp_path)
+    hr = [u for u in res["users"] if u["user_id"] == "U101"][0]
+    assert len(hr["least_privilege_gap"]) >= 1

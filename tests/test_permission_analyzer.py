@@ -130,3 +130,19 @@ def test_disjoint_roles_clean():
     )
     analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
     assert detect_duplicate_roles(users_stage["users_by_id"]) == []
+
+
+def test_effective_permissions_union_deduplicates():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U55", "name": "Dev", "department": "IT", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [
+            {"role_id": "R1", "role_name": "A", "permissions": ["Read", "Write"]},
+            {"role_id": "R2", "role_name": "B", "permissions": ["Write", "View Logs"]},
+        ],
+        [{"user_id": "U55", "role_id": "R1"}, {"user_id": "U55", "role_id": "R2"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert set(users_stage["users_by_id"]["U55"]["effective_permissions"]) == {"Read", "Write", "View Logs"}

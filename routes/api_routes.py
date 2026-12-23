@@ -51,3 +51,36 @@ def api_get_audit(audit_id: int):
     if err is not None:
         return err
     return jsonify({"ok": True, "audit": audit})
+
+
+@api_bp.route("/audits/<int:audit_id>/findings")
+def api_audit_findings(audit_id: int):
+    """Query prioritized IAM findings filtered by category, severity, or status."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    findings = get_audit_findings(
+        get_db(),
+        audit["id"],
+        category=request.args.get("category", "").strip(),
+        severity=request.args.get("severity", "").strip(),
+        review_status=request.args.get("status", "").strip(),
+        search=request.args.get("q", "").strip(),
+    )
+    return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(findings), "findings": findings})
+
+
+@api_bp.route("/audits/<int:audit_id>/users")
+def api_audit_users(audit_id: int):
+    """List audited user directories filtered by department or risk tier."""
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    users = get_audit_users(
+        get_db(),
+        audit["id"],
+        department=request.args.get("department", "").strip(),
+        risk_level=request.args.get("risk_level", "").strip(),
+        search=request.args.get("q", "").strip(),
+    )
+    return jsonify({"ok": True, "audit_code": audit["audit_code"], "count": len(users), "users": users})

@@ -3,3 +3,8 @@
 - Extracted `_style_horizontal_bar_chart` and `_audit_pdf_table_style` eliminating all Python code duplication.
 - Added `templates/_macros.html` consolidating report forms and department filter selects.
 - Hardened headers (`Cross-Origin-Opener-Policy: same-origin`), redirect safety validation, and CSRF checks.
+
+## API & Diagnostics
+
+- Added `/api/health`, `/api/audits*`, `/api/policy`, and `/api/diagnostics` read-only JSON routes.
+- Added `analyzer/diagnostics.py`, `analyzer/policy_auditor.py`, and `analyzer/csv_export_verifier.py`.

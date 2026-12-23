@@ -24,3 +24,21 @@ def test_sanitize_csv_value_blocks_formula_prefixes():
     for expr in ("=SUM(A1)", "+CMD()", "-1+1", "@IMPORT"):
         assert sanitize_csv_value(expr).startswith("'")
     assert sanitize_csv_value("Finance Team") == "Finance Team"
+
+
+def test_security_headers_and_csrf_post_rejection(app_factory):
+    client = app_factory("csrf", csrf_enabled=True).test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    blocked = client.post("/audit/run-sample")
+    assert blocked.status_code == 403
+
+
+def test_runtime_config_audit_flags_dev_secret(app_factory):
+    app = app_factory("auditcfg", csrf_enabled=True)
+    rep = audit_runtime_config(app.config)
+    assert rep["csrf_enabled"] is True
+    assert rep["httponly_cookie"] is True
+    assert rep["weak_secret_warning"] is True

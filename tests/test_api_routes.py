@@ -43,3 +43,14 @@ def test_findings_api_category_filter(app_factory):
     res = client.get(f"/api/audits/{aid}/findings?category=sod_conflict").get_json()
     assert res["ok"] is True
     assert all(f["category"] == "sod_conflict" for f in res["findings"])
+
+
+def test_summarize_graph_topology_helper(app_factory):
+    from analyzer.access_graph import summarize_graph_topology
+
+    client = app_factory("gsum").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    g = client.get(f"/audit/api/graph/{aid}").get_json()
+    stats = summarize_graph_topology(g)
+    assert stats["total_nodes"] > 0 and stats["user_nodes"] >= 1

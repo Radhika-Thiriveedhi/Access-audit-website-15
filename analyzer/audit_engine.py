@@ -33,6 +33,34 @@ _RISK_COLORS = {
 }
 
 
+def _style_horizontal_bar_chart(
+    ax,
+    bars,
+    title: str,
+    xlabel: str,
+    value_fmt: str = "{:.0f}",
+    label_offset: float = 0.15,
+) -> None:
+    """Apply consistent editorial bar styling and inline numeric labels."""
+    ax.set_title(title, fontsize=11, fontweight="bold", color="#1C1B18", pad=10)
+    ax.set_xlabel(xlabel, fontsize=9, color="#4A463F")
+    ax.grid(axis="x", linestyle="--", alpha=0.5, color="#D6D1C7")
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    for bar in bars:
+        width = bar.get_width()
+        ax.text(
+            width + label_offset,
+            bar.get_y() + bar.get_height() / 2,
+            value_fmt.format(width),
+            va="center",
+            fontsize=8.5,
+            color="#1C1B18",
+            fontweight="bold",
+        )
+
+
 def generate_audit_charts(
     audit_code: str,
     risk_distribution: dict[str, int],
@@ -61,23 +89,7 @@ def generate_audit_charts(
     counts = [risk_distribution.get(lvl, 0) for lvl in levels]
     colors = [_RISK_COLORS[lvl] for lvl in levels]
     bars = ax.barh(levels[::-1], counts[::-1], color=colors[::-1], height=0.55)
-    ax.set_title("Identity Risk Tier Distribution", fontsize=11, fontweight="bold", color="#1C1B18", pad=10)
-    ax.set_xlabel("User Accounts", fontsize=9, color="#4A463F")
-    ax.grid(axis="x", linestyle="--", alpha=0.5, color="#D6D1C7")
-    ax.set_axisbelow(True)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    for bar in bars:
-        width = bar.get_width()
-        ax.text(
-            width + 0.15,
-            bar.get_y() + bar.get_height() / 2,
-            f"{int(width)}",
-            va="center",
-            fontsize=8.5,
-            color="#1C1B18",
-            fontweight="bold",
-        )
+    _style_horizontal_bar_chart(ax, bars, "Identity Risk Tier Distribution", "User Accounts", "{:.0f}", 0.15)
     fig.tight_layout()
     risk_chart_path = out_path / f"{audit_code}_risk_distribution.png"
     fig.savefig(risk_chart_path, dpi=150)

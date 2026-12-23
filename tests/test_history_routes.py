@@ -26,3 +26,8 @@ def test_history_handles_missing_compare_pair(app_factory):
     aid = client.get("/api/audits").get_json()["audits"][0]["id"]
     assert client.get(f"/history?compare_a={aid}&compare_b={aid}").status_code == 200
     assert client.get("/history?compare_a=999&compare_b=998").status_code == 200
+
+
+def test_delete_missing_audit_safe(app_factory):
+    client = app_factory("delmiss").test_client()
+    assert client.post("/history/9999/delete", follow_redirects=True).status_code == 200

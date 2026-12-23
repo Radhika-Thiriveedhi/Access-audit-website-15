@@ -15,19 +15,10 @@
       <span class="aa-eyebrow">{{ audit.audit_code }} · Prioritized Review Queue</span>
       <h2 class="h5 fw-semibold mb-0">{{ audit.title }}</h2>
     </div>
+    {% from "_macros.html" import report_export_form %}
     <div class="d-flex gap-2">
-      <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="audit_id" value="{{ audit.id }}">
-        <input type="hidden" name="report_type" value="evidence_csv">
-        <button type="submit" class="btn btn-warm btn-sm">Export Evidence CSV</button>
-      </form>
-      <form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="audit_id" value="{{ audit.id }}">
-        <input type="hidden" name="report_type" value="pdf">
-        <button type="submit" class="btn btn-primary btn-sm">Download PDF Report</button>
-      </form>
+      {{ report_export_form(audit.id, csrf_token(), "evidence_csv", "Export Evidence CSV", "btn btn-warm btn-sm") }}
+      {{ report_export_form(audit.id, csrf_token(), "pdf", "Download PDF Report", "btn btn-primary btn-sm") }}
     </div>
   </div>
 

@@ -34,3 +34,10 @@ def test_upload_rejects_non_csv_extension(app_factory):
     )
     assert resp.status_code == 400
     assert client.get("/api/audits").get_json()["count"] == 0
+
+
+def test_review_badge_class_states():
+    from utils.helpers import review_badge_class
+
+    for status in ("Pending Review", "Revoke Recommended", "Confirmed Exception", "Mitigated"):
+        assert review_badge_class(status).startswith("badge-review-")

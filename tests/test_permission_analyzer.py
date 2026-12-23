@@ -114,3 +114,19 @@ def test_subset_role_flagged_as_redundant():
     )
     analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
     assert len(detect_duplicate_roles(users_stage["users_by_id"])) >= 1
+
+
+def test_disjoint_roles_clean():
+    policy = get_default_policy()
+    users_stage = analyze_users([{"user_id": "U98", "name": "Kiran", "department": "IT", "status": "Active"}], policy)
+    roles_stage = analyze_roles(
+        [
+            {"role_id": "R30", "role_name": "Reader", "permissions": ["Read"]},
+            {"role_id": "R31", "role_name": "Logger", "permissions": ["View Logs"]},
+        ],
+        [{"user_id": "U98", "role_id": "R30"}, {"user_id": "U98", "role_id": "R31"}],
+        users_stage["users_by_id"],
+        policy,
+    )
+    analyze_permissions(users_stage["users_by_id"], roles_stage["roles_by_id"], {}, policy)
+    assert detect_duplicate_roles(users_stage["users_by_id"]) == []

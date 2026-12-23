@@ -22,3 +22,15 @@ def test_density_bands_and_org_classification():
     assert classify_org_control_band(45.0) == "Action-Required"
     assert classify_org_control_band(20.0) == "Watch"
     assert classify_org_control_band(5.0) == "Clear"
+
+
+def test_hotspots_and_empty_workspace():
+    top = rank_department_hotspots(
+        [
+            {"department": "Sales", "user_count": 8, "avg_risk_score": 25.0},
+            {"department": "Finance", "user_count": 5, "avg_risk_score": 68.5},
+        ],
+        limit=1,
+    )
+    assert len(top) == 1 and top[0]["department"] == "Finance"
+    assert summarize_workspace_controls([])["total_audits"] == 0

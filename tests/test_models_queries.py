@@ -64,3 +64,12 @@ def test_audit_delete_cascades_children(app_factory):
         assert len(get_audit_findings(db, aid)) > 0
         delete_audit(db, aid)
         assert get_audit_findings(db, aid) == []
+
+
+def test_default_policy_seeded_in_sqlite(app_factory):
+    from models.audit_model import get_active_policy
+
+    app = app_factory("seedpol")
+    with app.app_context():
+        pol = get_active_policy(get_db())
+        assert "department_policies" in pol

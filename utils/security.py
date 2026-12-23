@@ -49,6 +49,7 @@ def apply_security_headers(response: Response) -> Response:
     """Attach baseline HTTP security headers without breaking local scripts/styles."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault(
         "Content-Security-Policy",
@@ -58,3 +59,28 @@ def apply_security_headers(response: Response) -> Response:
         "img-src 'self' data:;",
     )
     return response
+
+from urllib.parse import urlparse
+
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Ensure redirect targets stay local without scheme or external host."""
+    cleaned = (target or "").strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed = urlparse(cleaned)
+    return not parsed.scheme and not parsed.netloc and cleaned.startswith("/")
+
+
+def audit_runtime_config(config_obj) -> dict:
+    """Inspect Flask runtime security configuration readiness."""
+    secret = str(config_obj.get("SECRET_KEY", ""))
+    weak_secret = len(secret) < 20 or "change-in-prod" in secret or "dev" in secret.lower()
+    return {
+        "csrf_enabled": bool(config_obj.get("WTF_CSRF_ENABLED", False)),
+        "httponly_cookie": bool(config_obj.get("SESSION_COOKIE_HTTPONLY", False)),
+        "samesite": str(config_obj.get("SESSION_COOKIE_SAMESITE", "")),
+        "testing": bool(config_obj.get("TESTING", False)),
+        "max_content_mb": round(int(config_obj.get("MAX_CONTENT_LENGTH", 0)) / (1024 * 1024), 2),
+        "weak_secret_warning": weak_secret,
+    }

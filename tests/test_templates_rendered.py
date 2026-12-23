@@ -14,3 +14,11 @@ def test_pdf_export_macro_renders_buttons(app_factory):
     client.post("/audit/run-sample")
     for route in ("/dashboard", "/audit/results"):
         assert b"Download PDF Report" in client.get(route).data
+
+
+def test_multiple_audits_selector_renders(app_factory):
+    client = app_factory("multi").test_client()
+    client.post("/audit/run-sample", data={"audit_title": "Alpha"})
+    client.post("/audit/run-sample", data={"audit_title": "Beta"})
+    html = client.get("/dashboard").data
+    assert b"Beta" in html

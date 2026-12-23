@@ -71,3 +71,11 @@ def test_audit_detail_api_payload_keys(app_factory):
     detail = client.get(f"/api/audits/{aid}").get_json()["audit"]
     for key in ("audit_code", "total_users", "high_risk_users", "overall_risk_score", "overall_risk_level"):
         assert key in detail
+
+
+def test_departments_endpoint_returns_list(app_factory):
+    client = app_factory("depts").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    depts = client.get(f"/api/audits/{aid}/departments").get_json()["departments"]
+    assert len(depts) >= 2

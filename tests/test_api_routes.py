@@ -54,3 +54,11 @@ def test_summarize_graph_topology_helper(app_factory):
     g = client.get(f"/audit/api/graph/{aid}").get_json()
     stats = summarize_graph_topology(g)
     assert stats["total_nodes"] > 0 and stats["user_nodes"] >= 1
+
+
+def test_api_endpoints_carry_security_headers(app_factory):
+    client = app_factory("apihdr").test_client()
+    for ep in ("/api/health", "/api/policy", "/api/diagnostics"):
+        resp = client.get(ep)
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"

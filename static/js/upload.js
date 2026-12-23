@@ -23,11 +23,10 @@
       }
       zone.classList.add("has-file");
       if (statusEl) {
-        statusEl.innerHTML =
-          "<strong>" +
-          file.name.replace(/</g, "&lt;") +
-          "</strong> &middot; " +
-          formatBytes(file.size);
+        const strongName = document.createElement("strong");
+        strongName.textContent = file.name;
+        const sizeText = document.createTextNode(" · " + formatBytes(file.size));
+        statusEl.replaceChildren(strongName, sizeText);
       }
     }
 
@@ -60,3 +59,5 @@
     });
   });
 })();
+
+/* aa-safe-dom: zero innerHTML sinks */

@@ -98,57 +98,88 @@
         if (!resp.ok) throw new Error("Unable to load user dossier");
         const u = await resp.json();
 
-        const rolesHtml = (u.assigned_roles || [])
-          .map(function (r) {
-            return '<span class="aa-chip">' + escHtml(r.role_name) + " (" + escHtml(r.role_id) + ")</span>";
-          })
-          .join("") || '<span class="text-muted">No roles assigned</span>';
+        function el(tag, cls, text) {
+          const node = document.createElement(tag);
+          if (cls) node.className = cls;
+          if (text !== undefined && text !== null) node.textContent = String(text);
+          return node;
+        }
+        function makeSection(title, children, cls) {
+          const box = el("div", cls || "mb-3");
+          box.appendChild(el("div", "aa-eyebrow mb-1", title));
+          children.forEach(function (ch) { box.appendChild(ch); });
+          return box;
+        }
 
-        const permsHtml = (u.effective_permissions || [])
-          .map(function (p) {
-            const isGap = (u.least_privilege_gap || []).indexOf(p) !== -1;
-            return '<span class="aa-perm-tag ' + (isGap ? "excess-gap" : "") + '">' + escHtml(p) + "</span>";
-          })
-          .join("") || '<span class="text-muted">None</span>';
+        const headerRow = el("div", "row g-3 mb-3");
+        const colId = el("div", "col-md-6");
+        colId.appendChild(el("div", "small text-muted", "Identity"));
+        const nameLine = el("div", "fw-semibold", u.name + " ");
+        nameLine.appendChild(el("span", "font-mono text-muted", "(" + u.user_id + ")"));
+        colId.appendChild(nameLine);
+        colId.appendChild(el("div", "small text-muted mt-1", u.email || "No email"));
 
-        const scoreRows = (u.score_breakdown || [])
-          .map(function (b) {
-            return (
-              '<li class="d-flex justify-content-between py-1 border-bottom">' +
-              "<span><strong>" + escHtml(b.finding_code) + "</strong> · " + escHtml(b.label) + "</span>" +
-              '<span class="font-mono">+' + escHtml(b.points) + "</span></li>"
-            );
-          })
-          .join("") || '<li class="text-muted py-1">No risk drivers recorded.</li>';
+        const colDept = el("div", "col-md-3");
+        colDept.appendChild(el("div", "small text-muted", "Department / Role"));
+        colDept.appendChild(el("div", "fw-semibold", u.department));
+        colDept.appendChild(el("div", "small text-muted", u.job_title || "—"));
 
-        const findingsHtml = (u.findings || [])
-          .map(function (f) {
-            return (
-              '<div class="aa-evidence-box mb-2">' +
-              '<div class="d-flex justify-content-between align-items-center mb-1">' +
-              "<strong>" + escHtml(f.finding_code) + " · " + escHtml(f.title) + "</strong>" +
-              '<span class="aa-pill">' + escHtml(f.severity) + "</span></div>" +
-              '<div class="mb-1">' + escHtml(f.description) + "</div>" +
-              '<div class="small"><strong>Action:</strong> ' + escHtml(f.recommended_action) + "</div>" +
-              "</div>"
-            );
-          })
-          .join("") || '<div class="text-muted small">Clean baseline — zero findings triggered.</div>';
+        const colRisk = el("div", "col-md-3");
+        colRisk.appendChild(el("div", "small text-muted", "Risk Posture"));
+        colRisk.appendChild(el("div", "fw-semibold font-mono", u.risk_score + " / 100 (" + u.risk_level + ")"));
+        colRisk.appendChild(el("div", "small text-muted", "Status: " + u.status));
+        headerRow.appendChild(colId);
+        headerRow.appendChild(colDept);
+        headerRow.appendChild(colRisk);
 
-        dossierBody.innerHTML =
-          '<div class="row g-3 mb-3">' +
-          '<div class="col-md-6"><div class="small text-muted">Identity</div><div class="fw-semibold">' +
-          escHtml(u.name) + ' <span class="font-mono text-muted">(' + escHtml(u.user_id) + ")</span></div>" +
-          '<div class="small text-muted mt-1">' + escHtml(u.email || "No email") + "</div></div>" +
-          '<div class="col-md-3"><div class="small text-muted">Department / Role</div><div class="fw-semibold">' +
-          escHtml(u.department) + '</div><div class="small text-muted">' + escHtml(u.job_title || "—") + "</div></div>" +
-          '<div class="col-md-3"><div class="small text-muted">Risk Posture</div><div class="fw-semibold font-mono">' +
-          escHtml(u.risk_score) + " / 100 (" + escHtml(u.risk_level) + ')</div><div class="small text-muted">Status: ' +
-          escHtml(u.status) + "</div></div></div>" +
-          '<div class="mb-3"><div class="aa-eyebrow mb-1">Assigned Roles</div>' + rolesHtml + "</div>" +
-          '<div class="mb-3"><div class="aa-eyebrow mb-1">Effective Permissions (highlighted = beyond dept baseline)</div>' + permsHtml + "</div>" +
-          '<div class="mb-3"><div class="aa-eyebrow mb-1">Risk Score Breakdown</div><ul class="list-unstyled mb-0 small">' + scoreRows + "</ul></div>" +
-          '<div><div class="aa-eyebrow mb-2">Triggered Findings &amp; Remediation</div>' + findingsHtml + "</div>";
+        const roleEls = (u.assigned_roles || []).length
+          ? u.assigned_roles.map(function (r) { return el("span", "aa-chip", r.role_name + " (" + r.role_id + ")"); })
+          : [el("span", "text-muted", "No roles assigned")];
+        const permEls = (u.effective_permissions || []).length
+          ? u.effective_permissions.map(function (p) {
+              const isGap = (u.least_privilege_gap || []).indexOf(p) !== -1;
+              return el("span", "aa-perm-tag " + (isGap ? "excess-gap" : ""), p);
+            })
+          : [el("span", "text-muted", "None")];
+
+        const scoreUl = el("ul", "list-unstyled mb-0 small");
+        if ((u.score_breakdown || []).length) {
+          u.score_breakdown.forEach(function (b) {
+            const li = el("li", "d-flex justify-content-between py-1 border-bottom");
+            const left = el("span");
+            left.appendChild(el("strong", "", b.finding_code));
+            left.appendChild(document.createTextNode(" · " + b.label));
+            li.appendChild(left);
+            li.appendChild(el("span", "font-mono", "+" + b.points));
+            scoreUl.appendChild(li);
+          });
+        } else {
+          scoreUl.appendChild(el("li", "text-muted py-1", "No risk drivers recorded."));
+        }
+
+        const findingEls = (u.findings || []).length
+          ? u.findings.map(function (f) {
+              const box = el("div", "aa-evidence-box mb-2");
+              const top = el("div", "d-flex justify-content-between align-items-center mb-1");
+              top.appendChild(el("strong", "", f.finding_code + " · " + f.title));
+              top.appendChild(el("span", "aa-pill", f.severity));
+              const act = el("div", "small");
+              act.appendChild(el("strong", "", "Action: "));
+              act.appendChild(document.createTextNode(f.recommended_action));
+              box.appendChild(top);
+              box.appendChild(el("div", "mb-1", f.description));
+              box.appendChild(act);
+              return box;
+            })
+          : [el("div", "text-muted small", "Clean baseline — zero findings triggered.")];
+
+        dossierBody.replaceChildren(
+          headerRow,
+          makeSection("Assigned Roles", roleEls),
+          makeSection("Effective Permissions (highlighted = beyond dept baseline)", permEls),
+          makeSection("Risk Score Breakdown", [scoreUl]),
+          makeSection("Triggered Findings & Remediation", findingEls, "")
+        );
       } catch (err) {
         const errEl = document.createElement("div");
         errEl.className = "aa-alert aa-alert-danger";

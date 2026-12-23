@@ -27,10 +27,17 @@
     return el;
   }
 
+  function setNoticeText(container, msg, extraClass) {
+    const notice = document.createElement("div");
+    notice.className = extraClass || "text-muted small py-4 text-center";
+    notice.textContent = msg;
+    container.replaceChildren(notice);
+  }
+
   function renderHorizontalBars(container, items, opts) {
-    container.innerHTML = "";
+    container.replaceChildren();
     if (!items || !items.length) {
-      container.innerHTML = '<div class="text-muted small py-4 text-center">No chart data available.</div>';
+      setNoticeText(container, "No chart data available.");
       return;
     }
 
@@ -111,14 +118,14 @@
   }
 
   function renderRiskDonut(container, distribution) {
-    container.innerHTML = "";
+    container.replaceChildren();
     const tiers = ["Critical", "High", "Medium", "Low"];
     const total = tiers.reduce(function (acc, t) {
       return acc + (distribution[t] || 0);
     }, 0);
 
     if (!total) {
-      container.innerHTML = '<div class="text-muted small py-4 text-center">No identity records available.</div>';
+      setNoticeText(container, "No identity records available.");
       return;
     }
 
@@ -171,16 +178,16 @@
       const pct = Math.round((val / total) * 100);
       const row = document.createElement("div");
       row.className = "d-flex align-items-center justify-content-between py-1 border-bottom small";
-      row.innerHTML =
-        '<span><span class="aa-legend-swatch" style="background:' +
-        PALETTE[tier] +
-        '"></span>' +
-        tier +
-        '</span><strong class="font-mono">' +
-        val +
-        " (" +
-        pct +
-        "%)</strong>";
+      const leftWrap = document.createElement("span");
+      const swatch = document.createElement("span");
+      swatch.className = "aa-legend-swatch";
+      swatch.style.background = PALETTE[tier];
+      leftWrap.appendChild(swatch);
+      leftWrap.appendChild(document.createTextNode(tier));
+      const rightStrong = document.createElement("strong");
+      rightStrong.className = "font-mono";
+      rightStrong.textContent = val + " (" + pct + "%)";
+      row.replaceChildren(leftWrap, rightStrong);
       legend.appendChild(row);
     });
 

@@ -1,0 +1,12 @@
+# AccessAudit API Reference
+
+- `GET /api/health` — Database table readiness and runtime config audit.
+- `GET /api/audits` — List recent audit runs.
+- `GET /api/audits/<id>` — Single audit KPI snapshot.
+
+## Sub-Resource Endpoints
+
+- `GET /api/audits/<id>/findings` — Filterable IAM risk findings.
+- `GET /api/audits/<id>/users` — Audited user directory.
+- `GET /api/audits/<id>/departments` — Department summary metrics.
+- `GET /api/policy` & `GET /api/diagnostics` — Baseline policy & control inventory.

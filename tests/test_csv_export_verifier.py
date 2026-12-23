@@ -9,3 +9,8 @@ def test_inspect_exported_csv_flags_raw_formula_cells():
     assert unsafe["unescaped_formulas"] == 1
     safe = inspect_exported_csv_safety("Code,Title\nF1,'=CMD()\n")
     assert safe["valid"] is True
+
+
+def test_inspect_exported_csv_empty_text():
+    res = inspect_exported_csv_safety("")
+    assert res["valid"] is False and res["rows"] == 0

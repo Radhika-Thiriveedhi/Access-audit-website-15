@@ -16,3 +16,18 @@ def test_models_filter_users_roles_and_permissions(app_factory):
         assert len(get_audit_users(db, aid, department="HR")) >= 1
         assert len(get_audit_roles(db, aid)) >= 1
         assert len(get_audit_permissions(db, aid)) >= 1
+
+
+def test_update_finding_review_persists(app_factory):
+    from models.audit_model import get_audit_findings, update_finding_review
+
+    app = app_factory("review")
+    app.test_client().post("/audit/run-sample", follow_redirects=True)
+    with app.app_context():
+        db = get_db()
+        aid = list_audits(db)[0]["id"]
+        fid = get_audit_findings(db, aid)[0]["id"]
+        res = update_finding_review(db, fid, "Mitigated", "Verified revoked")
+        assert res is not None and res["review_status"] == "Mitigated"
+        updated = [f for f in get_audit_findings(db, aid) if f["id"] == fid][0]
+        assert updated["review_status"] == "Mitigated"

@@ -74,3 +74,11 @@ def test_controls_api_security_headers(app_factory):
     resp = app_factory("ctrlhdr").test_client().get("/api/analytics/controls")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_clean_audit_controls_summary():
+    from analyzer.control_analytics import summarize_audit_controls
+
+    res = summarize_audit_controls({"audit_code": "AUD-CLEAN", "total_users": 4, "high_risk_users": 0})
+    assert res["org_band"] == "Clear"
+    assert res["density"]["band"] == "None"

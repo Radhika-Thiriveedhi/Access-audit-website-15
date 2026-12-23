@@ -7,3 +7,5 @@
 ## Pre-PR Verification
 
 Run `python -m pytest -q && python scripts/check_quality.py` before opening pull requests.
+
+See [Control Analytics Guide](CONTROL_ANALYTICS.md) for IAM distribution rules.

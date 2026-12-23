@@ -12,3 +12,12 @@ def test_audit_charts_and_pdf_style_helpers(tmp_path):
     out = run_audit(sdir / "users.csv", sdir / "roles.csv", sdir / "user_role_assignments.csv", sdir / "permissions.csv", get_default_policy(), "AUD-CHART-01", tmp_path)
     charts = out["summary"]["chart_paths"]
     assert "risk_distribution" in charts and "department_risk" in charts and "findings_category" in charts
+
+
+def test_safe_resolve_under_blocks_traversal(tmp_path):
+    from utils.security import safe_resolve_under
+
+    f = tmp_path / "audit.pdf"
+    f.write_bytes(b"%PDF-1.4")
+    assert safe_resolve_under(tmp_path, "audit.pdf") == f.resolve()
+    assert safe_resolve_under(tmp_path, "../missing.pdf") is None

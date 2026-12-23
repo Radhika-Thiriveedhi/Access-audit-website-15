@@ -143,3 +143,16 @@ def test_upload_rejects_missing_required_files(client):
 
 def test_unknown_route_renders_404(client):
     assert client.get("/nonexistent-accessaudit-page").status_code == 404
+
+
+def test_upload_rejects_malformed_user_headers(client):
+    resp = client.post(
+        "/upload",
+        data={
+            "users_file": (io.BytesIO(b"bad_col,name\n1,Alice\n"), "users.csv"),
+            "roles_file": (io.BytesIO(b"role_id,role_name,permissions\nR1,Emp,Read\n"), "roles.csv"),
+            "assignments_file": (io.BytesIO(b"user_id,role_id\n1,R1\n"), "assignments.csv"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 400

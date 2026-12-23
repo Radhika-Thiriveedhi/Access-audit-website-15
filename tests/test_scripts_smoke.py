@@ -16,3 +16,15 @@ def test_verify_platform_smoke_passes():
     res = run_smoke_verification()
     assert res["ok"] is True
     assert res["total_users"] >= 5
+
+
+def test_check_quality_cli_main_exits_zero():
+    from scripts.check_quality import main
+
+    assert main() == 0
+
+
+def test_verify_platform_cli_main_exits_zero():
+    from scripts.verify_platform import main
+
+    assert main() == 0

@@ -3,3 +3,8 @@ name = "accessaudit"
 version = "1.0.0"
 description = "Local IAM User Permission Risk & Least-Privilege Workbench."
 requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"

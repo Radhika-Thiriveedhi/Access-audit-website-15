@@ -67,3 +67,7 @@ def test_terminated_and_disabled_marked_inactive():
         reference_date=date(2026, 12, 20),
     )
     assert out["inactive_users"] == 2
+
+
+def test_parse_iso_datetime_prefix():
+    assert parse_login_date("2026-12-18T10:30:00Z") == date(2026, 12, 18)

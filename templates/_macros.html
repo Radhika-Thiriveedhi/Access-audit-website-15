@@ -1,0 +1,8 @@
+{% macro report_export_form(audit_id, token, report_type="pdf", label="Download PDF Report", btn_class="btn btn-primary btn-sm") %}
+<form method="post" action="{{ url_for('reports.generate_report') }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ token }}">
+  <input type="hidden" name="audit_id" value="{{ audit_id }}">
+  <input type="hidden" name="report_type" value="{{ report_type }}">
+  <button type="submit" class="{{ btn_class }}">{{ label }}</button>
+</form>
+{% endmacro %}

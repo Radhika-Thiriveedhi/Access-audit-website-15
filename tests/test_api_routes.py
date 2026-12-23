@@ -79,3 +79,11 @@ def test_departments_endpoint_returns_list(app_factory):
     aid = client.get("/api/audits").get_json()["audits"][0]["id"]
     depts = client.get(f"/api/audits/{aid}/departments").get_json()["departments"]
     assert len(depts) >= 2
+
+
+def test_sequential_audit_codes_are_unique(app_factory):
+    client = app_factory("codes").test_client()
+    for i in range(3):
+        client.post("/audit/run-sample", data={"audit_title": f"Seq {i}"})
+    codes = [a["audit_code"] for a in client.get("/api/audits").get_json()["audits"]]
+    assert len(codes) == 3 and len(set(codes)) == 3

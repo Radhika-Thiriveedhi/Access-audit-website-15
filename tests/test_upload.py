@@ -130,3 +130,16 @@ def test_csv_upload_validation_and_history_comparison(client):
     diff_resp = client.get("/history?baseline_id=1&current_id=2")
     assert diff_resp.status_code == 200
     assert b"Manage Users" in diff_resp.data
+
+
+def test_upload_rejects_missing_required_files(client):
+    resp = client.post(
+        "/upload",
+        data={"users_file": (io.BytesIO(b"user_id,name,department,status\nU1,Sam,IT,Active\n"), "users.csv")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 400
+
+
+def test_unknown_route_renders_404(client):
+    assert client.get("/nonexistent-accessaudit-page").status_code == 404

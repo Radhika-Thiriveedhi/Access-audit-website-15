@@ -24,3 +24,22 @@ def test_missing_audit_returns_404_json(app_factory):
         resp = client.get(route)
         assert resp.status_code == 404
         assert resp.get_json()["ok"] is False
+
+
+def test_graph_api_department_and_missing_dossier(app_factory):
+    client = app_factory("graph").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    g = client.get(f"/audit/api/graph/{aid}?department=Finance")
+    assert g.status_code == 200
+    assert isinstance(g.get_json().get("nodes"), list)
+    assert client.get(f"/api/audit/{aid}/users/NO_SUCH_USER").status_code == 404
+
+
+def test_findings_api_category_filter(app_factory):
+    client = app_factory("findflt").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    res = client.get(f"/api/audits/{aid}/findings?category=sod_conflict").get_json()
+    assert res["ok"] is True
+    assert all(f["category"] == "sod_conflict" for f in res["findings"])

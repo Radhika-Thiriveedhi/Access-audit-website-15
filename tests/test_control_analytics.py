@@ -49,3 +49,10 @@ def test_controls_api_integration(app_factory):
 def test_missing_audit_controls_returns_404(app_factory):
     resp = app_factory("ctrl404").test_client().get("/api/audits/4040/controls")
     assert resp.status_code == 404
+
+
+def test_calculate_sod_concentration_handles_zero_active():
+    from analyzer.control_analytics import calculate_sod_concentration
+
+    assert calculate_sod_concentration({"active_users": 0, "conflict_count": 2})["conflicts_per_active_user"] == 2.0
+    assert calculate_sod_concentration({"active_users": 4, "conflict_count": 2})["conflicts_per_active_user"] == 0.5

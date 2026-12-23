@@ -12,3 +12,5 @@
 ## Phase 1 Checkpoint Complete
 
 All Phase 1 dedupe, security, diagnostics, API, and test targets verified.
+
+Ready for Phase 2 QA automation, CI workflow, and accessibility polish.

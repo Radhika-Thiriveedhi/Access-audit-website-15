@@ -59,3 +59,5 @@
     });
   });
 })();
+
+/* aa-safe-dom: zero innerHTML sinks */

@@ -42,3 +42,9 @@ def test_classify_risk_level_boundaries():
     assert classify_risk_level(50, th) == "High"
     assert classify_risk_level(25, th) == "Medium"
     assert classify_risk_level(24, th) == "Low"
+
+
+def test_risk_score_zero_clean_user():
+    from analyzer.risk_scorer import classify_risk_level
+
+    assert classify_risk_level(0.0, {"Critical": 75, "High": 50, "Medium": 25}) == "Low"

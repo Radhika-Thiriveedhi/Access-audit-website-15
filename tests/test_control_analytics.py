@@ -63,3 +63,8 @@ def test_dormant_ratio_capped_at_hundred():
 
     res = summarize_dormant_risk_ratio({"total_users": 2, "inactive_risk_count": 5})
     assert res["exposed_user_pct"] == 100.0
+
+
+def test_zero_control_counts_zero_shares():
+    rows = compute_control_share_breakdown({})
+    assert all(r["share_pct"] == 0.0 for r in rows)

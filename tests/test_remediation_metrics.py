@@ -79,3 +79,9 @@ def test_workspace_grade_tiers():
     b_grade = summarize_workspace_remediation([{"total_users": 10, "high_risk_users": 3}])
     c_grade = summarize_workspace_remediation([{"total_users": 10, "high_risk_users": 5}])
     assert b_grade["grade"] == "B" and c_grade["grade"] == "C"
+
+
+def test_zero_user_audit_safe():
+    res = summarize_workspace_remediation([{"total_users": 0, "high_risk_users": 0}])
+    assert res["evaluated_audits"] == 1
+    assert res["low_risk_share_pct"] == 0.0

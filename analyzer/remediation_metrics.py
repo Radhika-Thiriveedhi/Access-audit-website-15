@@ -21,3 +21,13 @@ def compute_review_progress(findings: list[dict[str, Any]]) -> dict[str, Any]:
         "pending_count": total - reviewed,
         "completion_pct": pct,
     }
+
+
+def format_governance_badge(completion_pct: float) -> dict[str, str]:
+    """Map review completion rate into status badge label and CSS tone."""
+    pct = max(0.0, min(100.0, float(completion_pct)))
+    if pct >= 90.0:
+        return {"label": "Governed", "tone": "pine"}
+    if pct >= 50.0:
+        return {"label": "In Progress", "tone": "amber"}
+    return {"label": "Backlog", "tone": "crimson"}

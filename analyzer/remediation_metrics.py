@@ -31,3 +31,54 @@ def format_governance_badge(completion_pct: float) -> dict[str, str]:
     if pct >= 50.0:
         return {"label": "In Progress", "tone": "amber"}
     return {"label": "Backlog", "tone": "crimson"}
+
+
+def build_identity_remediation_queue(users: list[dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:
+    """Order flagged user accounts by risk_score descending for fast IAM triage."""
+    flagged = [u for u in users if float(u.get("risk_score", 0.0)) > 0 or int(u.get("finding_count", 0)) > 0]
+    ordered = sorted(
+        flagged,
+        key=lambda u: (-float(u.get("risk_score", 0.0)), -int(u.get("finding_count", 0)), str(u.get("user_id", ""))),
+    )
+    return [
+        {
+            "user_id": str(u.get("user_id", "")),
+            "name": str(u.get("name", "")),
+            "department": str(u.get("department", "")),
+            "risk_score": round(float(u.get("risk_score", 0.0)), 1),
+            "risk_level": str(u.get("risk_level", "Low")),
+        }
+        for u in ordered[: max(1, int(limit))]
+    ]
+
+
+def evaluate_sla_grade(completion_pct: float, critical_pending: int) -> str:
+    """Assign governance SLA grade factoring in unresolved Critical findings."""
+    pct = float(completion_pct)
+    if critical_pending == 0 and pct >= 90.0:
+        return "A"
+    if pct >= 55.0:
+        return "B"
+    return "C"
+
+
+def audit_remediation_posture(
+    audit: dict[str, Any],
+    findings: list[dict[str, Any]],
+    users: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Assemble full remediation progress, badge, grade, and priority queue for an audit."""
+    progress = compute_review_progress(findings)
+    critical_pending = sum(
+        1
+        for f in findings
+        if f.get("severity") == "Critical" and str(f.get("review_status", "")) not in RESOLVED_STATUSES
+    )
+    return {
+        "audit_code": audit.get("audit_code", ""),
+        "progress": progress,
+        "badge": format_governance_badge(progress["completion_pct"]),
+        "critical_pending": critical_pending,
+        "sla_grade": evaluate_sla_grade(progress["completion_pct"], critical_pending),
+        "priority_queue": build_identity_remediation_queue(users, limit=5),
+    }

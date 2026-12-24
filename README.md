@@ -111,3 +111,8 @@ pytest
 ## Quality & Continuous Integration
 
 Pull requests run automated pytest verification, static AST/duplication checks (`scripts/check_quality.py`), and offline Flask smoke tests (`scripts/verify_platform.py`).
+
+## Analytics & Governance APIs
+
+- IAM Control Shares (`GET /api/analytics/controls`) — [docs/CONTROL_ANALYTICS.md](docs/CONTROL_ANALYTICS.md)
+- Remediation Progress (`GET /api/analytics/remediation`) — [docs/REMEDIATION_METRICS.md](docs/REMEDIATION_METRICS.md)

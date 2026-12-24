@@ -31,3 +31,22 @@ def format_governance_badge(completion_pct: float) -> dict[str, str]:
     if pct >= 50.0:
         return {"label": "In Progress", "tone": "amber"}
     return {"label": "Backlog", "tone": "crimson"}
+
+
+def build_identity_remediation_queue(users: list[dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:
+    """Order flagged user accounts by risk_score descending for fast IAM triage."""
+    flagged = [u for u in users if float(u.get("risk_score", 0.0)) > 0 or int(u.get("finding_count", 0)) > 0]
+    ordered = sorted(
+        flagged,
+        key=lambda u: (-float(u.get("risk_score", 0.0)), -int(u.get("finding_count", 0)), str(u.get("user_id", ""))),
+    )
+    return [
+        {
+            "user_id": str(u.get("user_id", "")),
+            "name": str(u.get("name", "")),
+            "department": str(u.get("department", "")),
+            "risk_score": round(float(u.get("risk_score", 0.0)), 1),
+            "risk_level": str(u.get("risk_level", "Low")),
+        }
+        for u in ordered[: max(1, int(limit))]
+    ]

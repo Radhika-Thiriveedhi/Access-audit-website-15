@@ -41,3 +41,7 @@ def test_remediation_api_endpoints(app_factory):
     aid = client.get("/api/audits").get_json()["audits"][0]["id"]
     det = client.get(f"/api/audits/{aid}/remediation-audit").get_json()
     assert det["ok"] is True and len(det["remediation"]["priority_queue"]) >= 1
+
+
+def test_missing_audit_remediation_returns_404(app_factory):
+    assert app_factory("rem404").test_client().get("/api/audits/5555/remediation-audit").status_code == 404

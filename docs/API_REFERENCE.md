@@ -15,3 +15,8 @@
 
 - `GET /api/analytics/controls` — Workspace IAM control & conflict summary.
 - `GET /api/audits/<id>/controls` — Per-audit control breakdown & department hotspots.
+
+## Remediation Analytics Endpoints
+
+- `GET /api/analytics/remediation` — Organizational least-privilege readiness grade.
+- `GET /api/audits/<id>/remediation-audit` — Per-audit SLA completion & identity triage queue.

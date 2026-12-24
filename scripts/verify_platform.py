@@ -38,7 +38,10 @@ def run_smoke_verification() -> dict:
         pdf = client.post("/reports/generate", data={"audit_id": aid, "report_type": "pdf"}, follow_redirects=True)
         if pdf.status_code != 200:
             raise RuntimeError("PDF report generation route failed")
-        return {"ok": True, "audit_code": audits[0]["audit_code"], "total_users": audits[0]["total_users"]}
+        for extra in ("/api/analytics/controls", "/api/analytics/remediation", f"/api/audits/{aid}/controls", f"/api/audits/{aid}/remediation-audit"):
+            if client.get(extra).status_code != 200:
+                raise RuntimeError(f"Smoke GET {extra} failed")
+        return {"ok": True, "audit_code": audits[0]["audit_code"], "total_users": audits[0]["total_users"], "analytics_checked": True}
 
 
 def main() -> int:

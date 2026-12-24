@@ -61,3 +61,9 @@ def test_review_updates_increase_completion_pct(app_factory):
 def test_empty_workspace_remediation_grade_a():
     res = summarize_workspace_remediation([])
     assert res["grade"] == "A" and res["low_risk_share_pct"] == 100.0
+
+
+def test_remediation_endpoint_headers(app_factory):
+    resp = app_factory("remhdr").test_client().get("/api/analytics/remediation")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"

@@ -45,3 +45,19 @@ def test_remediation_api_endpoints(app_factory):
 
 def test_missing_audit_remediation_returns_404(app_factory):
     assert app_factory("rem404").test_client().get("/api/audits/5555/remediation-audit").status_code == 404
+
+
+def test_review_updates_increase_completion_pct(app_factory):
+    client = app_factory("remrev").test_client()
+    client.post("/audit/run-sample")
+    aid = client.get("/api/audits").get_json()["audits"][0]["id"]
+    before = client.get(f"/api/audits/{aid}/remediation-audit").get_json()["remediation"]["progress"]["completion_pct"]
+    fid = client.get(f"/api/audits/{aid}/findings").get_json()["findings"][0]["id"]
+    client.post(f"/audit/finding/{fid}/review", data={"audit_id": aid, "review_status": "Mitigated"})
+    after = client.get(f"/api/audits/{aid}/remediation-audit").get_json()["remediation"]["progress"]["completion_pct"]
+    assert after > before
+
+
+def test_empty_workspace_remediation_grade_a():
+    res = summarize_workspace_remediation([])
+    assert res["grade"] == "A" and res["low_risk_share_pct"] == 100.0

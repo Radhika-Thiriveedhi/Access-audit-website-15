@@ -117,3 +117,7 @@ Pull requests run automated pytest verification, static AST/duplication checks (
 - IAM Control Shares (`GET /api/analytics/controls`) — [docs/CONTROL_ANALYTICS.md](docs/CONTROL_ANALYTICS.md)
 - Remediation Progress (`GET /api/analytics/remediation`) — [docs/REMEDIATION_METRICS.md](docs/REMEDIATION_METRICS.md)
 - [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
+
+## Release Baseline
+
+Version `1.0.0` — Offline-verified IAM User Permission Risk & Least-Privilege Workbench.

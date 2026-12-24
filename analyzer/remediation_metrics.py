@@ -93,3 +93,11 @@ def summarize_workspace_remediation(audits: list[dict[str, Any]]) -> dict[str, A
     low_share = round(((total_users - high_users) / max(1, total_users)) * 100.0, 1)
     grade = "A" if low_share >= 85.0 else ("B" if low_share >= 65.0 else "C")
     return {"evaluated_audits": len(audits), "low_risk_share_pct": max(0.0, low_share), "grade": grade}
+
+
+def format_queue_headline(queue: list[dict[str, Any]]) -> str:
+    """Render concise summary text for top prioritized accounts."""
+    if not queue:
+        return "All audited accounts satisfy least-privilege baseline."
+    names = ", ".join(f"{item['user_id']} ({item['risk_level']})" for item in queue[:3])
+    return f"Priority triage: {names}"

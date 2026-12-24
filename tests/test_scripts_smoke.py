@@ -34,3 +34,9 @@ def test_zero_code_dupes_confirmed():
     from scripts.check_quality import find_duplicate_windows
 
     assert find_duplicate_windows({".py", ".js", ".css"}, 20) == 0
+
+
+def test_smoke_checks_analytics_endpoints():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification().get("analytics_checked") is True

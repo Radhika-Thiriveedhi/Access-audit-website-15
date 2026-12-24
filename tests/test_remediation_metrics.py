@@ -73,3 +73,9 @@ def test_badge_clamp_and_clean_headline():
     assert format_governance_badge(-5.0)["label"] == "Backlog"
     assert format_governance_badge(150.0)["label"] == "Governed"
     assert "least-privilege" in format_queue_headline([])
+
+
+def test_workspace_grade_tiers():
+    b_grade = summarize_workspace_remediation([{"total_users": 10, "high_risk_users": 3}])
+    c_grade = summarize_workspace_remediation([{"total_users": 10, "high_risk_users": 5}])
+    assert b_grade["grade"] == "B" and c_grade["grade"] == "C"

@@ -56,3 +56,8 @@ def test_review_updates_increase_completion_pct(app_factory):
     client.post(f"/audit/finding/{fid}/review", data={"audit_id": aid, "review_status": "Mitigated"})
     after = client.get(f"/api/audits/{aid}/remediation-audit").get_json()["remediation"]["progress"]["completion_pct"]
     assert after > before
+
+
+def test_empty_workspace_remediation_grade_a():
+    res = summarize_workspace_remediation([])
+    assert res["grade"] == "A" and res["low_risk_share_pct"] == 100.0

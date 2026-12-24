@@ -130,3 +130,26 @@ def api_audit_controls(audit_id: int):
     if err is not None:
         return err
     return jsonify({"ok": True, "controls": summarize_audit_controls(audit)})
+
+
+@api_bp.route("/analytics/remediation")
+def api_workspace_remediation():
+    """Return workspace remediation readiness telemetry across stored audits."""
+    from analyzer.remediation_metrics import summarize_workspace_remediation
+
+    audits = list_audits(get_db(), limit=50)
+    return jsonify({"ok": True, "remediation": summarize_workspace_remediation(audits)})
+
+
+@api_bp.route("/audits/<int:audit_id>/remediation-audit")
+def api_audit_remediation(audit_id: int):
+    """Return per-audit finding completion progress and priority identity queue."""
+    from analyzer.remediation_metrics import audit_remediation_posture
+
+    audit, err = _load_audit_or_404(audit_id)
+    if err is not None:
+        return err
+    db = get_db()
+    findings = get_audit_findings(db, audit["id"])
+    users = get_audit_users(db, audit["id"])
+    return jsonify({"ok": True, "remediation": audit_remediation_posture(audit, findings, users)})

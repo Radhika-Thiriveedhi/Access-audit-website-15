@@ -82,3 +82,14 @@ def audit_remediation_posture(
         "sla_grade": evaluate_sla_grade(progress["completion_pct"], critical_pending),
         "priority_queue": build_identity_remediation_queue(users, limit=5),
     }
+
+
+def summarize_workspace_remediation(audits: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize organizational least-privilege risk posture across stored audits."""
+    if not audits:
+        return {"evaluated_audits": 0, "low_risk_share_pct": 100.0, "grade": "A"}
+    total_users = sum(int(a.get("total_users", 0)) for a in audits)
+    high_users = sum(int(a.get("high_risk_users", 0)) for a in audits)
+    low_share = round(((total_users - high_users) / max(1, total_users)) * 100.0, 1)
+    grade = "A" if low_share >= 85.0 else ("B" if low_share >= 65.0 else "C")
+    return {"evaluated_audits": len(audits), "low_risk_share_pct": max(0.0, low_share), "grade": grade}

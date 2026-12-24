@@ -67,3 +67,9 @@ def test_remediation_endpoint_headers(app_factory):
     resp = app_factory("remhdr").test_client().get("/api/analytics/remediation")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_badge_clamp_and_clean_headline():
+    assert format_governance_badge(-5.0)["label"] == "Backlog"
+    assert format_governance_badge(150.0)["label"] == "Governed"
+    assert "least-privilege" in format_queue_headline([])
